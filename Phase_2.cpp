@@ -223,6 +223,7 @@ const char connected_shapes[6][4][CELL_R][CELL_C] = {
 };
 int main()
 {
+    srand(time(0));
 	cout << setw(70) << setfill('=') << " " << endl;
 	cout << setfill(' ');
 	cout << setw(15) << "C I R C U T" << setw(15) << "C A S C A D E" << endl;
@@ -468,62 +469,258 @@ int main()
                 {
                     level_is_range = true;
                 }
-
             } while (!level_is_range);
-
             if (level_choice == 0)
             {
-                cout << "Returning to the main menu." << endl;
+                cout << endl;
+                break;
             }
             else
             {
-                int used_moves=0, score_win=0, hints_used=0;
-                int selected_level = level_choice - 1;
-                cout << setw(70) << setfill('=') << " " << endl;
-                cout << setfill(' ');
-                cout << " LEVEL " << selected_level + 1 << " : " << LEVEL_NAME[selected_level] << "         Player : " << name << endl;
-                cout << " Moves left: " << LEVEL_MOVES[selected_level] - used_moves << "/" << LEVEL_MOVES[selected_level] << "     Score: " 
-                    << LEVEL_TARGET[selected_level] - score_win << "/" <<
-                    LEVEL_TARGET[selected_level] << "   Hints: " << LEVEL_HINTS[selected_level] - hints_used << endl;
-                cout << setw(70) << setfill('=') << " " << endl;
-                cout << setfill(' ');
+                level_choice = level_choice - 1;
+                int pieceType[ROWS][COLS];
+                int pieceRot[ROWS][COLS];
+                bool power[ROWS][COLS];
+                int powered_tiles = 0;
+                int batteries = 1;   // Start above zero to enter the retry loop.
+                int tries = 0;
+                // Find the source coordinates for the selected level.
+                int source_x = -1;
+                int source_y = -1;
+                for (int i = 0; i < ROWS; i++)
+                {
+                    for (int j = 0; j < COLS; j++)
+                    {
+                        if (LEVEL_LAYOUT[level_choice][i][j] == 'S')
+                        {
+                            source_x = i;
+                            source_y = j;
+                        }
+                    }
+                }
+                // Keep generating boards while at least one battery is powered
+                while (batteries > 0 && tries < START_TRIES)
+                {
+                    tries++;
+                    for (int i = 0; i < ROWS; i++)
+                    {
+                        for (int j = 0; j < COLS; j++)
+                        {
+                            char layoutCell = LEVEL_LAYOUT[level_choice][i][j];
+
+                            if (layoutCell == 'S')
+                            {
+                                pieceType[i][j] = 4;
+                                pieceRot[i][j] = 0;
+                            }
+                            else if (layoutCell == 'B')
+                            {
+                                pieceType[i][j] = 5;
+                                pieceRot[i][j] = 0;
+                            }
+                            else
+                            {
+                                int random_val = rand() % 100;
+                                if (random_val < 30)
+                                    pieceType[i][j] = 0;
+                                else if (random_val < 65)
+                                    pieceType[i][j] = 1;
+                                else if (random_val < 90)
+                                    pieceType[i][j] = 2;
+                                else
+                                    pieceType[i][j] = 3;
+                                pieceRot[i][j] = rand() % 4;
+                            }
+                        }
+                    }
+                    for (int i = 0; i < ROWS; i++)
+                    {
+                        for (int j = 0; j < COLS; j++)
+                        {
+                            power[i][j] = false;
+                        }
+                    }
+                    int queuer[CELLS];
+                    int queuec[CELLS];
+                    int head = 0;
+                    int tail = 0;
+                    power[source_x][source_y] = true;
+                    queuer[tail] = source_x;
+                    queuec[tail] = source_y;
+                    tail++;
+                    while (head < tail)
+                    {
+                        int r = queuer[head];
+                        int c = queuec[head];
+                        head++;
+                        for (int dir = 0; dir < DIRS; dir++)
+                        {
+                            int nr = r + ROW_STEP[dir];
+                            int nc = c + COL_STEP[dir];
+                            if (nr >= 0 && nr < ROWS &&
+                                nc >= 0 && nc < COLS &&
+                                !power[nr][nc])
+                            {
+                                int opposite[DIRS] = { DOWN, LEFT, UP, RIGHT };
+                                int currentSide = (dir - pieceRot[r][c] + DIRS) % DIRS;
+                                int nextSide = (opposite[dir] - pieceRot[nr][nc] + DIRS) % DIRS;
+                                if (BASE_OPEN[pieceType[r][c]][currentSide] &&
+                                    BASE_OPEN[pieceType[nr][nc]][nextSide])
+                                {
+                                    power[nr][nc] = true;
+                                    queuer[tail] = nr;
+                                    queuec[tail] = nc;
+                                    tail++;
+                                }
+                            }
+                        }
+                    }
+                    // Counting powered batteries and powered wire tiles.
+                    batteries = 0;
+                    powered_tiles = 0;
+                    for (int i = 0; i < ROWS; i++)
+                    {
+                        for (int j = 0; j < COLS; j++)
+                        {
+                            if (power[i][j])
+                            {
+                                if (pieceType[i][j] == 5)
+                                    batteries++;
+                                else if (pieceType[i][j] != 4)
+                                    powered_tiles++;
+                            }
+                        }
+                    }
+                }
+                if (batteries > 0)
+                {
+                    cout << "Could not create a starting board without a circuit."
+                        << endl;
+                    break;
+                }
+                else
+                {
+                    // generated board is accepted
+                    int moves_left = LEVEL_MOVES[level_choice];
+                    int score = 0;
+                    int hints_left = LEVEL_HINTS[level_choice];
+                    bool is_running = true;
+                    //do {
+                    cout << endl;
+                    cout << setw(70) << setfill('=') << " " << endl;
+                    cout << setfill(' ');
+                    cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
+                    cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
+                        LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
+                    cout << setw(70) << setfill('=') << " " << endl;
+                    cout << setfill(' ') << endl;
+                    char canvas[ROWS * CELL_R][COLS * CELL_C];
+                    for (int i = 0; i < ROWS; ++i)
+                    {
+                        for (int j = 0; j < COLS; ++j)
+                        {
+                            int peice = pieceType[i][j];
+                            int rot = pieceRot[i][j];
+                            for (int cr = 0; cr < CELL_R; ++cr)
+                            {
+                                for (int cc = 0; cc < CELL_C; ++cc)
+                                {
+                                    if (power[i][j] == true)
+                                    {
+                                        canvas[i * CELL_R + cr][j * CELL_C + cc]
+                                            = connected_shapes[peice][rot][cr][cc];
+                                    }
+                                    else
+                                    {
+                                        canvas[i * CELL_R + cr][j * CELL_C + cc]
+                                            = shapes[peice][rot][cr][cc];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    for (int i = 0; i < COLS; ++i)
+                    {
+                        if (i == 0)
+                        {
+                            cout << setw(7) << "";
+                        }
+                        cout << left << setw(CELL_C) << i + 1;
+                    }
+                    cout << endl;
+                    for (int i = 0; i < ROWS * CELL_R; ++i)
+                    {
+                        // Left row number
+                        if (i % CELL_R == 1)
+                        {
+                            cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+                        }
+                        else
+                        {
+                            cout << setw(5) << " ";
+                        }
+                        // Print one complete canvas row
+                        for (int j = 0; j < COLS * CELL_C; ++j)
+                        {
+                            cout << canvas[i][j];
+                        }
+                        // Right row number
+                        if (i % CELL_R == 1)
+                        {
+                            cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+                        }
+                        cout << endl;
+                    }
+                    for (int i = 0; i < COLS; ++i)
+                    {
+                        if (i == 0)
+                        {
+                            cout << setw(7) << "";
+                        }
+                        cout << left << setw(CELL_C) << i + 1;
+                    }
+                    cout << endl;
+                    // commands...
+                //} while (moves_left > 0 && score < LEVEL_TARGET[level] && is_running);
+                }
+                cout << endl;
+                break;
             }
-            break;
         }
         case 2:
+        {
+            cout << endl << "HOW TO PLAY" << endl;
+            cout << "  The board is an 8 x 8 grid of wire tiles. Energy leaves the source S and" << endl;
+            cout << "  flows along wires. Two tiles connect only when both have an arm on the shared side." << endl;
+            cout << "  Rotate or swap tiles to build a path from S to a battery B." << endl;
             cout << endl;
-            cout << "================ CIRCUIT CASCADE: HOW TO PLAY ================" << endl;
+            cout << "  When a battery is powered you complete a CIRCUIT:" << endl;
+            cout << "    - every powered wire tile is removed and replaced by a new random tile;" << endl;
+            cout << "    - points = tiles x 10 x stage multiplier + 100 for each powered battery;" << endl;
+            cout << "    - if the new tiles form another circuit, it is a CASCADE: the next stage" << endl;
+            cout << "      scores again with a bigger multiplier (x2, then x3 at most), up to 10 stages." << endl;
             cout << endl;
-            cout << "GOAL" << endl;
-            cout << "Connect the source S to a battery B by rotating or swapping tiles." << endl;
-            cout << "Reach the level's target score before you run out of moves." << endl;
-            cout << "\n";
-            cout << "TILES AND CONNECTIONS" << endl;
-            cout << "I = straight wire     L = corner     T = T-junction     X = cross" << endl;
-            cout << "S = source (energy starts here)       B = battery" << endl;
-            cout << "Rotate a wire to change which sides are open. X cannot be rotated." << endl;
-            cout << "Two neighboring tiles connect only when BOTH open toward each other." << endl;
+            cout << "  Each rotate or swap uses one move. Hints and help are free." << endl;
+            cout << "  Reach the target score before your moves run out to win the level." << endl;
+            cout << "  Moves you have left give a bonus of 10 points each." << endl;
             cout << endl;
             cout << "COMMANDS (capital or small letters both work)" << endl;
-            cout << "  R row col       Rotate one tile clockwise. Example: R 4 2" << endl;
-            cout << "  S row col dir   Swap with a neighbor U, D, L or R. Example: S 4 2 R" << endl;
-            cout << "  H               Ask for a hint (limited; does not use a move)" << endl;
-            cout << "  HELP            Show the command and symbol list" << endl;
-            cout << "  Q               Quit the level (asks you to confirm)" << endl;
+            cout << "  R row col          Rotate a tile a quarter turn clockwise.   Example: R 4 2" << endl;
+            cout << "  S row col dir      Swap a tile with its neighbour U, D, L or R. Example: S 4 2 R" << endl;
+            cout << "  H                  Hint: suggests a good move (limited, does not use a move)" << endl;
+            cout << "  HELP               Show this list" << endl;
+            cout << "  Q                  Quit the level (asks to confirm)" << endl;
             cout << endl;
-            cout << "SCORING AND LEVELS" << endl;
-            cout << "A powered battery completes a circuit. Powered wires are removed," << endl;
-            cout << "replaced with random tiles, and checked again for a cascade." << endl;
-            cout << "Stage points = powered wires x 10 x stage multiplier" << endl;
-            cout << "               + 100 points for each powered battery." << endl;
-            cout << "Multipliers are x1, x2, then x3 (maximum). Reach the target to win." << endl;
-            cout << "A win adds 10 points for each move left. Running out of moves loses." << endl;
+            cout << "SYMBOLS" << endl;
+            cout << "  S = source (energy starts here)     B = battery (connect it to score)" << endl;
+            cout << "  | and - = straight wire   + = corner, T-junction or cross   * = powered wire" << endl;
+            cout << "  Yellow = powered.  White = connected, no power.  Red arm = powered but leads nowhere." << endl;
+            cout << "  Two tiles connect only when BOTH have an arm on the side they share." << endl;
             cout << endl;
-            cout << "==============================================================" << endl << endl;
             break;
+        }
         case 3:
             cout << "High scores" << endl;
-            // Display the high-score table here.
             break;
         case 0:
             cout << "Goodbye." << endl;
@@ -531,5 +728,5 @@ int main()
             break;
         }
     }
-	return 0;
+    return 0;
 }
