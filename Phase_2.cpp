@@ -2,6 +2,7 @@
 #include<cstdlib>
 #include <limits>
 #include<ctime>
+#include <cstdio>
 #include<iomanip>
 #include<cstring>
 using namespace std;
@@ -223,510 +224,1025 @@ const char connected_shapes[6][4][CELL_R][CELL_C] = {
 };
 int main()
 {
-    srand(time(0));
+	srand(time(0));
 	cout << setw(70) << setfill('=') << " " << endl;
 	cout << setfill(' ');
 	cout << setw(15) << "C I R C U T" << setw(15) << "C A S C A D E" << endl;
 	cout << setw(35) << "connect the source to bettries." << setw(20) << "Trigger cascades." << endl;
 	cout << setw(70) << setfill('=') << " " << endl;
 	cout << setfill(' ');
-    char name[LINE_SIZE];
-    bool validName = false;
-    do
-    {
-        cout << "Enter your name: ";
-        if (!cin.getline(name, LINE_SIZE))
-        {
-            if (cin.eof())
-            {
+	char name[LINE_SIZE];
+	bool validName = false;
+	do
+	{
+		cout << "Enter your name: ";
+		if (!cin.getline(name, LINE_SIZE))
+		{
+			if (cin.eof())
+			{
 				cout << endl << "Input ended. Goodbye." << endl;
-                return 0;
-            }
-            // Input line was too long for the array
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+				return 0;
+			}
+			// Input line was too long for the array
+			cin.clear();
+			cin.ignore(numeric_limits<streamsize>::max(), '\n');
 			cout << "Invalid name. Please try again." << endl;
-            validName = false;
-            continue;
-        }
-        // Finding length of the input
-        int length = 0;
-        while (name[length] != '\0')
-        {
-            length++;
-        }
-        // Finding first non-space character
-        int first = 0;
-        while (first < length && name[first] == ' ')
-        {
-            first++;
-        }
-        // Finding last non-space character
-        int last = length - 1;
-        while (last >= first && name[last] == ' ')
-        {
-            last--;
-        }
-        int cleanLength = last - first + 1;
-        // trimmed name must contain 1 to 20 characters
-        validName = (cleanLength >= 1 && cleanLength <= 20);
-        if (validName)
+			validName = false;
+			continue;
+		}
+		// Finding length of the input
+		int length = 0;
+		while (name[length] != '\0')
+		{
+			length++;
+		}
+		// Finding first non-space character
+		int first = 0;
+		while (first < length && name[first] == ' ')
+		{
+			first++;
+		}
+		// Finding last non-space character
+		int last = length - 1;
+		while (last >= first && name[last] == ' ')
+		{
+			last--;
+		}
+		int cleanLength = last - first + 1;
+		// trimmed name must contain 1 to 20 characters
+		validName = (cleanLength >= 1 && cleanLength <= 20);
+		if (validName)
 		{   // trimmed name to the beginning of the array
-            for (int i = 0; i < cleanLength; i++)
-            {
-                name[i] = name[first + i];
-            }
-            name[cleanLength] = '\0';
-            int letterCount = 0;
-            // Checking every character in the trimmed name
-            for (int i = 0; i < cleanLength; i++)
-            {
-                char ch = name[i];
-                bool isLetter =(ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
-                bool isDigit = (ch >= '0' && ch <= '9');
-                bool isSpace = (ch == ' ');
-                if (isLetter)
-                {
-                    letterCount++;
-                }
-                else if (!isDigit && !isSpace)
-                {
-                    validName = false;
-                }
-            }
-            // must contain at least one letter.
-            if (letterCount == 0)
-            {
-                validName = false;
-            }
-        }
-        if (!validName)
-        {
-            cout << "Invalid name. Use 1 to 20 letters, digits or spaces, "
-                << "with at least one letter."<<endl;
-        }
-    } while (!validName);
-    cout << "Welcome, " << name << "!" << endl << endl;
-    bool is_running = true;
-    while (is_running)
-    {
-        int low = 0;
-        int high = 3;
-        cout << "MAIN MENU" << endl;
-        cout << "  1  Play a level" << endl;
-        cout << "  2  How to play" << endl;
-        cout << "  3  High scores" << endl;
-        cout << "  0  Exit" << endl;
-        bool is_range = false;
-        int val = 0;
-        do
-        {
-            cout << "Choice: ";
-            char choice[LINE_SIZE];
-            if (!cin.getline(choice, LINE_SIZE))
-            {
-                if (cin.eof())
-                {
-                    cout << endl << "Input ended. Goodbye." << endl;
-                    return 0;
-                }
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Please type a number." << endl;
-                continue;
-            }
-            // Trim whitespace from beginning and end of choice
-            int start = 0;
-            while (choice[start] == ' ' || choice[start] == '\t' ||
-                choice[start] == '\r')
-            {
-                start++;
-            }
-            int end = start;
-            while (choice[end] != '\0')
-            {
-                end++;
-            }
+			for (int i = 0; i < cleanLength; i++)
+			{
+				name[i] = name[first + i];
+			}
+			name[cleanLength] = '\0';
+			int letterCount = 0;
+			// Checking every character in the trimmed name
+			for (int i = 0; i < cleanLength; i++)
+			{
+				char ch = name[i];
+				bool isLetter = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+				bool isDigit = (ch >= '0' && ch <= '9');
+				bool isSpace = (ch == ' ');
+				if (isLetter)
+				{
+					letterCount++;
+				}
+				else if (!isDigit && !isSpace)
+				{
+					validName = false;
+				}
+			}
+			// must contain at least one letter.
+			if (letterCount == 0)
+			{
+				validName = false;
+			}
+		}
+		if (!validName)
+		{
+			cout << "Invalid name. Use 1 to 20 letters, digits or spaces, "
+				<< "with at least one letter." << endl;
+		}
+	} while (!validName);
+	cout << "Welcome, " << name << "!" << endl << endl;
+	bool is_running = true;
+	while (is_running)
+	{
+		int low = 0;
+		int high = 3;
+		cout << "MAIN MENU" << endl;
+		cout << "  1  Play a level" << endl;
+		cout << "  2  How to play" << endl;
+		cout << "  3  High scores" << endl;
+		cout << "  0  Exit" << endl;
+		bool is_range = false;
+		int val = 0;
+		do
+		{
+			cout << "Choice: ";
+			char choice[LINE_SIZE];
+			if (!cin.getline(choice, LINE_SIZE))
+			{
+				if (cin.eof())
+				{
+					cout << endl << "Input ended. Goodbye." << endl;
+					return 0;
+				}
+				cin.clear();
+				cin.ignore(numeric_limits<streamsize>::max(), '\n');
+				cout << "Please type a number." << endl;
+				continue;
+			}
+			// Trim whitespace from beginning and end of choice
+			int start = 0;
+			while (choice[start] == ' ' || choice[start] == '\t' ||
+				choice[start] == '\r')
+			{
+				start++;
+			}
+			int end = start;
+			while (choice[end] != '\0')
+			{
+				end++;
+			}
 
-            while (end > start &&
-                (choice[end - 1] == ' ' || choice[end - 1] == '\t' ||
-                    choice[end - 1] == '\r'))
-            {
-                end--;
-            }
-            int len = end - start;
-            // Moving the trim text to the beginning of choice
-            for (int i = 0; i < len; i++)
-            {
-                choice[i] = choice[start + i];
-            }
-            choice[len] = '\0';
-            if (len > 6 || len < 1)
-            {
-                cout << "Please type a number." << endl;
-                continue;
-            }
-            // praising
-            bool valid = true;
-            val = 0;
-            for (int i = 0; i < len; i++)
-            {
-                if (choice[i] < '0' || choice[i] > '9')
-                {
-                    valid = false;
-                    break;
-                }
-                val = val * 10 + (choice[i] - '0');
-            }
-            if (!valid)
-            {
-                cout << "Please type a number." << endl;
-                continue;
-            }
+			while (end > start &&
+				(choice[end - 1] == ' ' || choice[end - 1] == '\t' ||
+					choice[end - 1] == '\r'))
+			{
+				end--;
+			}
+			int len = end - start;
+			// Moving the trim text to the beginning of choice
+			for (int i = 0; i < len; i++)
+			{
+				choice[i] = choice[start + i];
+			}
+			choice[len] = '\0';
+			if (len > 6 || len < 1)
+			{
+				cout << "Please type a number." << endl;
+				continue;
+			}
+			// praising
+			bool valid = true;
+			val = 0;
+			for (int i = 0; i < len; i++)
+			{
+				if (choice[i] < '0' || choice[i] > '9')
+				{
+					valid = false;
+					break;
+				}
+				val = val * 10 + (choice[i] - '0');
+			}
+			if (!valid)
+			{
+				cout << "Please type a number." << endl;
+				continue;
+			}
 
-            if (val > high || val < low)
-            {
-                cout << "Please choose a number from " << low << " to " << high << "." << endl;
-            }
-            else
-            {
-                is_range = true;
-            }
-        } while (!is_range);
-        switch (val)
-        {
-        case 1:
-        {
-            cout << endl << "CHOOSE A LEVEL " << endl;
-            for (int i = 0; i < LEVELS;i++)
-                cout << "  " << i + 1 << "  " << LEVEL_NAME[i] << "  moves " << LEVEL_MOVES[i] << "  target " << LEVEL_TARGET[i]
-                << "  hints " << LEVEL_HINTS[i] << endl;
-            cout << "  0 Back " << endl;
-            bool level_is_range = false;
-            int level_choice = 0;
-            do
-            {
-                char level_input[LINE_SIZE];
-                cout << "Choice: ";
-                if (!cin.getline(level_input, LINE_SIZE))
-                {
-                    if (cin.eof())
-                    {
-                        cout << endl << "Input ended. Goodbye." << endl;
-                        return 0;
-                    }
-                    cin.clear();
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                    cout << "Please type a number from 0 to 3." << endl;
-                    continue;
-                }
-                // Trim spaces from the beginning.
-                int start = 0;
-                while (level_input[start] == ' ')
-                {
-                    start++;
-                }
-                // Find the end of the input.
-                int end = start;
-                while (level_input[end] != '\0')
-                {
-                    end++;
-                }
-                // Trim spaces from the end
-                while (end > start && level_input[end - 1] == ' ')
-                {
-                    end--;
-                }
-                int len = end - start;
-                // Moving the trimmed input to the beginning of the array
-                for (int i = 0; i < len; i++)
-                {
-                    level_input[i] = level_input[start + i];
-                }
-                level_input[len] = '\0';
-                // Checking that input contains digits only
-                bool level_valid = (len > 0 && len <= 6);
-                level_choice = 0;
-                //praising...
-                for (int i = 0; i < len; i++)
-                {
-                    if (level_input[i] < '0' || level_input[i] > '9')
-                    {
-                        level_valid = false;
-                        break;
-                    }
-                    level_choice = level_choice * 10 + (level_input[i] - '0');
-                }
-                if (!level_valid)
-                {
-                    cout << "Please type a number." << endl;
-                }
-                else if (level_choice < 0 || level_choice > LEVELS)
-                {
-                    cout << "Please choose 0, 1, 2 or 3." << endl;
-                }
-                else
-                {
-                    level_is_range = true;
-                }
-            } while (!level_is_range);
-            if (level_choice == 0)
-            {
-                cout << endl;
-                break;
-            }
-            else
-            {
-                level_choice = level_choice - 1;
-                int pieceType[ROWS][COLS];
-                int pieceRot[ROWS][COLS];
-                bool power[ROWS][COLS];
-                int powered_tiles = 0;
-                int batteries = 1;   // Start above zero to enter the retry loop.
-                int tries = 0;
-                // Find the source coordinates for the selected level.
-                int source_x = -1;
-                int source_y = -1;
-                for (int i = 0; i < ROWS; i++)
-                {
-                    for (int j = 0; j < COLS; j++)
-                    {
-                        if (LEVEL_LAYOUT[level_choice][i][j] == 'S')
-                        {
-                            source_x = i;
-                            source_y = j;
-                        }
-                    }
-                }
-                // Keep generating boards while at least one battery is powered
-                while (batteries > 0 && tries < START_TRIES)
-                {
-                    tries++;
-                    for (int i = 0; i < ROWS; i++)
-                    {
-                        for (int j = 0; j < COLS; j++)
-                        {
-                            char layoutCell = LEVEL_LAYOUT[level_choice][i][j];
+			if (val > high || val < low)
+			{
+				cout << "Please choose a number from " << low << " to " << high << "." << endl;
+			}
+			else
+			{
+				is_range = true;
+			}
+		} while (!is_range);
+		switch (val)
+		{
+		case 1:
+		{
+			cout << endl << "CHOOSE A LEVEL " << endl;
+			for (int i = 0; i < LEVELS;i++)
+				cout << "  " << i + 1 << "  " << LEVEL_NAME[i] << "  moves " << LEVEL_MOVES[i] << "  target " << LEVEL_TARGET[i]
+				<< "  hints " << LEVEL_HINTS[i] << endl;
+			cout << "  0 Back " << endl;
+			bool level_is_range = false;
+			int level_choice = 0;
+			do
+			{
+				char level_input[LINE_SIZE];
+				cout << "Choice: ";
+				if (!cin.getline(level_input, LINE_SIZE))
+				{
+					if (cin.eof())
+					{
+						cout << endl << "Input ended. Goodbye." << endl;
+						return 0;
+					}
+					cin.clear();
+					cin.ignore(numeric_limits<streamsize>::max(), '\n');
+					cout << "Please type a number from 0 to 3." << endl;
+					continue;
+				}
+				// Trim spaces from the beginning.
+				int start = 0;
+				while (level_input[start] == ' ')
+				{
+					start++;
+				}
+				// Find the end of the input.
+				int end = start;
+				while (level_input[end] != '\0')
+				{
+					end++;
+				}
+				// Trim spaces from the end
+				while (end > start && level_input[end - 1] == ' ')
+				{
+					end--;
+				}
+				int len = end - start;
+				// Moving the trimmed input to the beginning of the array
+				for (int i = 0; i < len; i++)
+				{
+					level_input[i] = level_input[start + i];
+				}
+				level_input[len] = '\0';
+				// Checking that input contains digits only
+				bool level_valid = (len > 0 && len <= 6);
+				level_choice = 0;
+				//praising...
+				for (int i = 0; i < len; i++)
+				{
+					if (level_input[i] < '0' || level_input[i] > '9')
+					{
+						level_valid = false;
+						break;
+					}
+					level_choice = level_choice * 10 + (level_input[i] - '0');
+				}
+				if (!level_valid)
+				{
+					cout << "Please type a number." << endl;
+				}
+				else if (level_choice < 0 || level_choice > LEVELS)
+				{
+					cout << "Please choose 0, 1, 2 or 3." << endl;
+				}
+				else
+				{
+					level_is_range = true;
+				}
+			} while (!level_is_range);
+			if (level_choice == 0)
+			{
+				cout << endl;
+				break;
+			}
+			else
+			{
+				level_choice = level_choice - 1;
+				int pieceType[ROWS][COLS];
+				int pieceRot[ROWS][COLS];
+				bool power[ROWS][COLS];
+				int powered_tiles = 0;
+				int batteries = 1;   // Start above zero to enter the retry loop.
+				int tries = 0;
+				// Find the source coordinates for the selected level.
+				int source_x = -1;
+				int source_y = -1;
+				for (int i = 0; i < ROWS; i++)
+				{
+					for (int j = 0; j < COLS; j++)
+					{
+						if (LEVEL_LAYOUT[level_choice][i][j] == 'S')
+						{
+							source_x = i;
+							source_y = j;
+						}
+					}
+				}
+				// Keep generating boards while at least one battery is powered
+				while (batteries > 0 && tries < START_TRIES)
+				{
+					tries++;
+					for (int i = 0; i < ROWS; i++)
+					{
+						for (int j = 0; j < COLS; j++)
+						{
+							char layoutCell = LEVEL_LAYOUT[level_choice][i][j];
 
-                            if (layoutCell == 'S')
-                            {
-                                pieceType[i][j] = 4;
-                                pieceRot[i][j] = 0;
-                            }
-                            else if (layoutCell == 'B')
-                            {
-                                pieceType[i][j] = 5;
-                                pieceRot[i][j] = 0;
-                            }
-                            else
-                            {
-                                int random_val = rand() % 100;
-                                if (random_val < 30)
-                                    pieceType[i][j] = 0;
-                                else if (random_val < 65)
-                                    pieceType[i][j] = 1;
-                                else if (random_val < 90)
-                                    pieceType[i][j] = 2;
-                                else
-                                    pieceType[i][j] = 3;
-                                pieceRot[i][j] = rand() % 4;
-                            }
-                        }
-                    }
-                    for (int i = 0; i < ROWS; i++)
-                    {
-                        for (int j = 0; j < COLS; j++)
-                        {
-                            power[i][j] = false;
-                        }
-                    }
-                    int queuer[CELLS];
-                    int queuec[CELLS];
-                    int head = 0;
-                    int tail = 0;
-                    power[source_x][source_y] = true;
-                    queuer[tail] = source_x;
-                    queuec[tail] = source_y;
-                    tail++;
-                    while (head < tail)
-                    {
-                        int r = queuer[head];
-                        int c = queuec[head];
-                        head++;
-                        for (int dir = 0; dir < DIRS; dir++)
-                        {
-                            int nr = r + ROW_STEP[dir];
-                            int nc = c + COL_STEP[dir];
-                            if (nr >= 0 && nr < ROWS &&
-                                nc >= 0 && nc < COLS &&
-                                !power[nr][nc])
-                            {
-                                int opposite[DIRS] = { DOWN, LEFT, UP, RIGHT };
-                                int currentSide = (dir - pieceRot[r][c] + DIRS) % DIRS;
-                                int nextSide = (opposite[dir] - pieceRot[nr][nc] + DIRS) % DIRS;
-                                if (BASE_OPEN[pieceType[r][c]][currentSide] &&
-                                    BASE_OPEN[pieceType[nr][nc]][nextSide])
-                                {
-                                    power[nr][nc] = true;
-                                    queuer[tail] = nr;
-                                    queuec[tail] = nc;
-                                    tail++;
-                                }
-                            }
-                        }
-                    }
-                    // Counting powered batteries and powered wire tiles.
-                    batteries = 0;
-                    powered_tiles = 0;
-                    for (int i = 0; i < ROWS; i++)
-                    {
-                        for (int j = 0; j < COLS; j++)
-                        {
-                            if (power[i][j])
-                            {
-                                if (pieceType[i][j] == 5)
-                                    batteries++;
-                                else if (pieceType[i][j] != 4)
-                                    powered_tiles++;
-                            }
-                        }
-                    }
-                }
-                if (batteries > 0)
-                {
-                    cout << "Could not create a starting board without a circuit."
-                        << endl;
-                    break;
-                }
-                else
-                {
-                    // generated board is accepted
-                    int moves_left = LEVEL_MOVES[level_choice];
-                    int score = 0;
-                    int hints_left = LEVEL_HINTS[level_choice];
-                    bool is_running = true;
-                    //do {
-                    cout << endl;
-                    cout << setw(70) << setfill('=') << " " << endl;
-                    cout << setfill(' ');
-                    cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
-                    cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
-                        LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
-                    cout << setw(70) << setfill('=') << " " << endl;
-                    cout << setfill(' ') << endl;
-                    char canvas[ROWS * CELL_R][COLS * CELL_C];
-                    for (int i = 0; i < ROWS; ++i)
-                    {
-                        for (int j = 0; j < COLS; ++j)
-                        {
-                            int peice = pieceType[i][j];
-                            int rot = pieceRot[i][j];
-                            for (int cr = 0; cr < CELL_R; ++cr)
-                            {
-                                for (int cc = 0; cc < CELL_C; ++cc)
-                                {
-                                    if (power[i][j] == true)
-                                    {
-                                        canvas[i * CELL_R + cr][j * CELL_C + cc]
-                                            = connected_shapes[peice][rot][cr][cc];
-                                    }
-                                    else
-                                    {
-                                        canvas[i * CELL_R + cr][j * CELL_C + cc]
-                                            = shapes[peice][rot][cr][cc];
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    for (int i = 0; i < COLS; ++i)
-                    {
-                        if (i == 0)
-                        {
-                            cout << setw(7) << "";
-                        }
-                        cout << left << setw(CELL_C) << i + 1;
-                    }
-                    cout << endl;
-                    for (int i = 0; i < ROWS * CELL_R; ++i)
-                    {
-                        // Left row number
-                        if (i % CELL_R == 1)
-                        {
-                            cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
-                        }
-                        else
-                        {
-                            cout << setw(5) << " ";
-                        }
-                        // Print one complete canvas row
-                        for (int j = 0; j < COLS * CELL_C; ++j)
-                        {
-                            cout << canvas[i][j];
-                        }
-                        // Right row number
-                        if (i % CELL_R == 1)
-                        {
-                            cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
-                        }
-                        cout << endl;
-                    }
-                    for (int i = 0; i < COLS; ++i)
-                    {
-                        if (i == 0)
-                        {
-                            cout << setw(7) << "";
-                        }
-                        cout << left << setw(CELL_C) << i + 1;
-                    }
-                    cout << endl;
-                    // commands...
-                //} while (moves_left > 0 && score < LEVEL_TARGET[level] && is_running);
-                }
-                cout << endl;
-                break;
-            }
-        }
-        case 2:
-        {
-            cout << endl << "HOW TO PLAY" << endl;
-            cout << "  The board is an 8 x 8 grid of wire tiles. Energy leaves the source S and" << endl;
-            cout << "  flows along wires. Two tiles connect only when both have an arm on the shared side." << endl;
-            cout << "  Rotate or swap tiles to build a path from S to a battery B." << endl;
-            cout << endl;
-            cout << "  When a battery is powered you complete a CIRCUIT:" << endl;
-            cout << "    - every powered wire tile is removed and replaced by a new random tile;" << endl;
-            cout << "    - points = tiles x 10 x stage multiplier + 100 for each powered battery;" << endl;
-            cout << "    - if the new tiles form another circuit, it is a CASCADE: the next stage" << endl;
-            cout << "      scores again with a bigger multiplier (x2, then x3 at most), up to 10 stages." << endl;
-            cout << endl;
-            cout << "  Each rotate or swap uses one move. Hints and help are free." << endl;
-            cout << "  Reach the target score before your moves run out to win the level." << endl;
-            cout << "  Moves you have left give a bonus of 10 points each." << endl;
-            cout << endl;
-            cout << "COMMANDS (capital or small letters both work)" << endl;
-            cout << "  R row col          Rotate a tile a quarter turn clockwise.   Example: R 4 2" << endl;
-            cout << "  S row col dir      Swap a tile with its neighbour U, D, L or R. Example: S 4 2 R" << endl;
-            cout << "  H                  Hint: suggests a good move (limited, does not use a move)" << endl;
-            cout << "  HELP               Show this list" << endl;
-            cout << "  Q                  Quit the level (asks to confirm)" << endl;
-            cout << endl;
-            cout << "SYMBOLS" << endl;
-            cout << "  S = source (energy starts here)     B = battery (connect it to score)" << endl;
-            cout << "  | and - = straight wire   + = corner, T-junction or cross   * = powered wire" << endl;
-            cout << "  Yellow = powered.  White = connected, no power.  Red arm = powered but leads nowhere." << endl;
-            cout << "  Two tiles connect only when BOTH have an arm on the side they share." << endl;
-            cout << endl;
-            break;
-        }
-        case 3:
-            cout << "High scores" << endl;
-            break;
-        case 0:
-            cout << "Goodbye." << endl;
-            is_running = false;
-            break;
-        }
-    }
-    return 0;
+							if (layoutCell == 'S')
+							{
+								pieceType[i][j] = 4;
+								pieceRot[i][j] = 0;
+							}
+							else if (layoutCell == 'B')
+							{
+								pieceType[i][j] = 5;
+								pieceRot[i][j] = 0;
+							}
+							else
+							{
+								int random_val = rand() % 100;
+								if (random_val < 30)
+									pieceType[i][j] = 0;
+								else if (random_val < 65)
+									pieceType[i][j] = 1;
+								else if (random_val < 90)
+									pieceType[i][j] = 2;
+								else
+									pieceType[i][j] = 3;
+								pieceRot[i][j] = rand() % 4;
+							}
+						}
+					}
+					for (int i = 0; i < ROWS; i++)
+					{
+						for (int j = 0; j < COLS; j++)
+						{
+							power[i][j] = false;
+						}
+					}
+					int queuer[CELLS];
+					int queuec[CELLS];
+					int head = 0;
+					int tail = 0;
+					power[source_x][source_y] = true;
+					queuer[tail] = source_x;
+					queuec[tail] = source_y;
+					tail++;
+					while (head < tail)
+					{
+						int r = queuer[head];
+						int c = queuec[head];
+						head++;
+						for (int dir = 0; dir < DIRS; dir++)
+						{
+							int nr = r + ROW_STEP[dir];
+							int nc = c + COL_STEP[dir];
+							if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !power[nr][nc])
+							{
+								int opposite[DIRS] = { DOWN, LEFT, UP, RIGHT };
+								int currentSide = (dir - pieceRot[r][c] + DIRS) % DIRS;
+								int nextSide = (opposite[dir] - pieceRot[nr][nc] + DIRS) % DIRS;
+								if (BASE_OPEN[pieceType[r][c]][currentSide] && BASE_OPEN[pieceType[nr][nc]][nextSide])
+								{
+									power[nr][nc] = true;
+									queuer[tail] = nr;
+									queuec[tail] = nc;
+									tail++;
+								}
+							}
+						}
+					}
+					// Counting powered batteries and powered wire tiles.
+					batteries = 0;
+					powered_tiles = 0;
+					for (int i = 0; i < ROWS; i++)
+					{
+						for (int j = 0; j < COLS; j++)
+						{
+							if (power[i][j])
+							{
+								if (pieceType[i][j] == 5)
+									batteries++;
+								else if (pieceType[i][j] != 4)
+									powered_tiles++;
+							}
+						}
+					}
+				}
+				if (batteries > 0)
+				{
+					cout << "Could not create a starting board without a circuit."
+						<< endl;
+					break;
+				}
+				else
+				{
+					// generated board is accepted
+					int moves_left = LEVEL_MOVES[level_choice];
+					int score = 0;
+					int hints_left = LEVEL_HINTS[level_choice];
+					bool is_running = true;
+					cout << endl;
+					cout << setw(70) << setfill('=') << " " << endl;
+					cout << setfill(' ');
+					cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
+					cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
+						LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
+					cout << setw(70) << setfill('=') << " " << endl;
+					cout << setfill(' ') << endl;
+					char canvas[ROWS * CELL_R][COLS * CELL_C];
+					for (int i = 0; i < ROWS; ++i)
+					{
+						for (int j = 0; j < COLS; ++j)
+						{
+							int peice = pieceType[i][j];
+							int rot = pieceRot[i][j];
+							for (int cr = 0; cr < CELL_R; ++cr)
+							{
+								for (int cc = 0; cc < CELL_C; ++cc)
+								{
+									if (power[i][j] == true)
+									{
+										canvas[i * CELL_R + cr][j * CELL_C + cc] = connected_shapes[peice][rot][cr][cc];
+									}
+									else
+									{
+										canvas[i * CELL_R + cr][j * CELL_C + cc] = shapes[peice][rot][cr][cc];
+									}
+								}
+							}
+						}
+					}
+					for (int i = 0; i < COLS; ++i)
+					{
+						if (i == 0)
+						{
+							cout << setw(7) << "";
+						}
+						cout << left << setw(CELL_C) << i + 1;
+					}
+					cout << endl;
+					for (int i = 0; i < ROWS * CELL_R; ++i)
+					{
+						// Left row number
+						if (i % CELL_R == 1)
+						{
+							cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+						}
+						else
+						{
+							cout << setw(5) << " ";
+						}
+						// Print one complete canvas row
+						for (int j = 0; j < COLS * CELL_C; ++j)
+						{
+							cout << canvas[i][j];
+						}
+						// Right row number
+						if (i % CELL_R == 1)
+						{
+							cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+						}
+						cout << endl;
+					}
+					for (int i = 0; i < COLS; ++i)
+					{
+						if (i == 0)
+						{
+							cout << setw(7) << "";
+						}
+						cout << left << setw(CELL_C) << i + 1;
+					}
+					cout << endl << endl;
+					cout << "OK. Build a path from S to a battery B." << endl << endl;
+					while (moves_left > 0 && score < LEVEL_TARGET[level_choice] && is_running)
+					{
+						char message[LINE_SIZE] = {};
+						message[0] = '\0';
+						char command[LINE_SIZE];
+						char tokens[MAX_TOKENS][TOKEN_SIZE];
+						bool valid = false;
+						bool tokenError = false;
+						bool show_hint = false;
+						bool made_move = false;
+						bool input_ok = true;
+						cout << "Commands: R row col | S row col U/D/L/R | H = hint | HELP | Q = quit" << endl;
+						cout << "> ";
+						if (!cin.getline(command, LINE_SIZE))
+						{
+							if (cin.eof())
+							{
+								is_running = false;
+								break;
+							}
+							cin.clear();
+							cin.ignore(numeric_limits<streamsize>::max(), '\n');
+							snprintf(message, LINE_SIZE, "Input too long.");
+							input_ok = false;
+						}
+						if (input_ok)
+						{
+							// Tokenization
+							int token_count = 0;
+							int i = 0;
+							while (command[i] != '\0')
+							{
+								while (command[i] == ' ' || command[i] == '\t' || command[i] == '\r')
+								{
+									i++;
+								}
+								if (command[i] == '\0') // only spaces
+									break;
+								if (token_count >= MAX_TOKENS)
+								{
+									tokenError = true;
+									break;
+								}
+								int char_pos = 0;
+								while (command[i] != '\0' && command[i] != ' ' && command[i] != '\t' && command[i] != '\r')
+								{
+									if (char_pos < TOKEN_SIZE - 1)
+									{
+										tokens[token_count][char_pos] = command[i];
+										char_pos++;
+									}
+									else
+									{
+										tokenError = true;
+									}
+									i++;
+								}
+								tokens[token_count][char_pos] = '\0';
+								token_count++;
+							}
+							// Store errors in message
+							if (tokenError || token_count == 0)
+							{
+								snprintf(message, LINE_SIZE, "Invalid command. Type HELP.");
+							}
+							else
+							{
+								// Convert tokens to uppercase
+								for (int i = 0; i < token_count; i++)
+								{
+									for (int j = 0; tokens[i][j] != '\0'; j++)
+									{
+										tokens[i][j] = toupper((unsigned char)tokens[i][j]);
+									}
+								}
+								// ---------- ROTATE AND SWAP ----------
+								if (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0 ||
+									strcmp(tokens[0], "SWAP") == 0 || strcmp(tokens[0], "S") == 0)
+								{
+									bool is_rotate = (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0);
+									if ((is_rotate && token_count != 3) || (!is_rotate && token_count != 4)) 
+									{
+										if (is_rotate)
+											snprintf(message, LINE_SIZE, "Usage: R row col");
+										else
+											snprintf(message, LINE_SIZE, "Usage: S row col direction");
+									}
+									else
+									{
+										int r_in = 0, c_in = 0;
+										valid = true;
+										// Convert row and column into integers
+										for (int i = 1; i <= 2; i++)
+										{
+											int result = 0;
+											for (int j = 0; tokens[i][j] != '\0'; j++)
+											{
+												if (tokens[i][j] < '0' || tokens[i][j] > '9')
+												{
+													valid = false;
+													break;
+												}
+												result = result * 10 + (tokens[i][j] - '0');
+												if (result > 8)
+												{
+													valid = false;
+													break;
+												}
+											}
+											if (!valid || result < 1)
+											{
+												valid = false;
+												break;
+											}
+											if (i == 1)
+												r_in = result;
+											else
+												c_in = result;
+										}
+										if (!valid)
+										{
+											snprintf(message, LINE_SIZE, "Row and column must be from 1 to 8.");
+										}
+										else
+										{
+											int row = r_in - 1;
+											int col = c_in - 1;
+											// ---------- ROTATE ----------
+											if (is_rotate)
+											{
+												if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY)
+												{
+													snprintf(message, LINE_SIZE, "That tile cannot be rotated.");
+												}
+												else
+												{
+													pieceRot[row][col] = (pieceRot[row][col] + 1) % 4;
+													if (pieceType[row][col] == CROSS)
+													{
+														snprintf(message, LINE_SIZE, "A cross looks the same in every direction. Rotating it changes nothing.");
+													}
+													else
+													{
+														snprintf(message, LINE_SIZE, "OK. Rotated row %d, column %d.", row + 1, col + 1);
+													}
+													made_move = true;
+												}
+											}
+											// ---------- SWAP ----------
+											else
+											{
+												int dir = -1;
+												if (strcmp(tokens[3], "U") == 0 || strcmp(tokens[3], "UP") == 0)
+													dir = UP;
+												else if (strcmp(tokens[3], "R") == 0 || strcmp(tokens[3], "RIGHT") == 0)
+													dir = RIGHT;
+												else if (strcmp(tokens[3], "D") == 0 || strcmp(tokens[3], "DOWN") == 0)
+													dir = DOWN;
+												else if (strcmp(tokens[3], "L") == 0 || strcmp(tokens[3], "LEFT") == 0)
+													dir = LEFT;
+												if (dir == -1)
+												{
+													snprintf(message, LINE_SIZE, "Invalid direction.");
+												}
+												else
+												{
+													int new_row = row + ROW_STEP[dir];
+													int new_col = col + COL_STEP[dir];
+													if (new_row < 0 || new_row >= ROWS || new_col < 0 || new_col >= COLS)
+													{
+														snprintf(message, LINE_SIZE, "Outside the board.");
+													}
+													else if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY ||
+														pieceType[new_row][new_col] == SOURCE || pieceType[new_row][new_col] == BATTERY)
+													{
+														snprintf(message, LINE_SIZE, "Fixed tiles cannot be swapped.");
+													}
+													else if (pieceType[row][col] == pieceType[new_row][new_col] && pieceRot[row][col] == pieceRot[new_row][new_col])
+													{
+														snprintf(message, LINE_SIZE, "The two tiles are identical.");
+													}
+													else
+													{
+														int temp = pieceType[row][col];
+														pieceType[row][col] = pieceType[new_row][new_col];
+														pieceType[new_row][new_col] = temp;
+														temp = pieceRot[row][col];
+														pieceRot[row][col] = pieceRot[new_row][new_col];
+														pieceRot[new_row][new_col] = temp;
+														snprintf(message, LINE_SIZE, "OK. Swapped row %d, column %d with its neighbour %c.", row + 1, col + 1, DIR_LETTER[dir]);
+														made_move = true;
+													}
+												}
+											}
+										}
+									}
+									if (made_move)
+										moves_left--;
+								}
+								// ---------- HINT ----------
+								else if (strcmp(tokens[0], "H") == 0 || strcmp(tokens[0], "HINT") == 0)
+								{
+									if (token_count != 1)
+										snprintf(message, LINE_SIZE, "Usage: H");
+									else if (hints_left <= 0)
+										snprintf(message, LINE_SIZE, "No hints left.");
+									else
+									{
+										show_hint = true;
+										hints_left--;
+									}
+								}
+								// ---------- HELP ----------
+								else if (strcmp(tokens[0], "HELP") == 0)
+								{
+									if (token_count != 1)
+										snprintf(message, LINE_SIZE, "Usage: HELP");
+									else
+									{
+										cout << endl << "COMMANDS (capital or small letters both work)" << endl;
+										cout << "  R row col          Rotate a tile a quarter turn clockwise. Example: R 4 2" << endl;
+										cout << "  S row col dir      Swap a tile with its neighbour U, D, L or R. Example: S 4 2 R" << endl;
+										cout << "  H                  Hint: suggests a good move (limited, does not use a move)" << endl;
+										cout << "  HELP               Show this list" << endl;
+										cout << "  Q                  Quit the level (asks to confirm)" << endl;
+										cout << endl;
+										cout << "SYMBOLS" << endl;
+										cout << "  S = source (energy starts here)     B = battery (connect it to score)" << endl;
+										cout << "  | and - = straight wire   + = corner, T-junction or cross   * = powered wire" << endl;
+										cout << "  Yellow = powered.  White = connected, no power.  Red arm = powered but leads nowhere." << endl;
+										cout << "  Two tiles connect only when BOTH have an arm on the side they share." << endl;
+									}
+								}
+								// ---------- QUIT ----------
+								else if (strcmp(tokens[0], "Q") == 0 || strcmp(tokens[0], "QUIT") == 0)
+								{
+									if (token_count != 1)
+									{
+										snprintf(message, LINE_SIZE, "Usage: Q");
+									}
+									else
+									{
+										char answer[LINE_SIZE];
+										cout << " Quit this level? Your score will not be saved. (Y/N): ";
+										cin.getline(answer, LINE_SIZE);
+										if (cin.eof())
+										{
+											is_running = false;
+											snprintf(message, LINE_SIZE, "Input ended.");
+										}
+										else
+										{
+											if (cin.fail())
+											{
+												cin.clear();
+												cin.ignore(numeric_limits<streamsize>::max(), '\n');
+												answer[0] = '\0';
+											}
+											// Convert answer to uppercase
+											for (int i = 0; answer[i] != '\0'; i++)
+											{
+												answer[i] = toupper((unsigned char)answer[i]);
+											}
+											if (strcmp(answer, "Y") == 0 || strcmp(answer, "YES") == 0)
+											{
+												is_running = false;
+												break;
+											}
+											else
+											{
+												snprintf(message, LINE_SIZE, "OK. Back to the game");
+											}
+										}
+									}
+								}
+								// ---------- UNKNOWN COMMAND ----------
+								else
+								{
+									snprintf(message, LINE_SIZE, "Unknown command. Type HELP.");
+								}
+								int stage = 0;
+								int cascade = 0, best_stage = 0;
+								// Save cascade results so they can be printed after the board
+								int stage_tiles[MAX_STAGES];
+								int stage_batteries[MAX_STAGES];
+								int stage_multiplier[MAX_STAGES];
+								int stage_points_log[MAX_STAGES];
+								// ---------- POWER CHECKING AND CASCADES ----------
+								if (made_move)
+								{
+									int source_x = 0, source_y = 0;
+									for (int i = 0; i < ROWS; i++)
+									{
+										for (int j = 0; j < COLS; j++)
+										{
+											if (pieceType[i][j] == SOURCE)
+											{
+												source_x = i;
+												source_y = j;
+											}
+										}
+									}
+									while (true)
+									{
+										for (int i = 0; i < ROWS; i++)
+										{
+											for (int j = 0; j < COLS; j++)
+											{
+												power[i][j] = false;
+											}
+										}
+										int queuer[CELLS], queuec[CELLS];
+										int head = 0, tail = 0;
+										queuer[tail] = source_x;
+										queuec[tail] = source_y;
+										power[source_x][source_y] = true;
+										tail++;
+										while (head < tail)
+										{
+											int r = queuer[head];
+											int c = queuec[head];
+											head++;
+											int curr_piece = pieceType[r][c];
+											int curr_rot = pieceRot[r][c];
+											for (int dir = 0; dir < DIRS; dir++)
+											{
+												int nr = r + ROW_STEP[dir];
+												int nc = c + COL_STEP[dir];
+												if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !power[nr][nc])
+												{
+													int next_piece = pieceType[nr][nc];
+													int next_rot = pieceRot[nr][nc];
+													int opposite_dir = (dir + 2) % DIRS;
+													int currentSide = (dir - curr_rot + DIRS) % DIRS;
+													int nextSide = (opposite_dir - next_rot + DIRS) % DIRS;
+													if (BASE_OPEN[curr_piece][currentSide] && BASE_OPEN[next_piece][nextSide])
+													{
+														power[nr][nc] = true;
+														queuer[tail] = nr;
+														queuec[tail] = nc;
+														tail++;
+													}
+												}
+											}
+										}
+										batteries = 0;
+										for (int i = 0; i < ROWS; i++)
+										{
+											for (int j = 0; j < COLS; j++)
+											{
+												if (pieceType[i][j] == BATTERY && power[i][j])
+												{
+													batteries++;
+												}
+											}
+										}
+										powered_tiles = tail - 1 - batteries;
+										// End the cascade if no battery is powered or the maximum number of stages is reached
+										if (batteries == 0 || stage >= MAX_STAGES)
+										{
+											break;
+										}
+										// ---------- STAGE AND SCORE ----------
+										stage++;
+										int multiplier;
+										if (stage > MAX_MULTIPLIER)
+										{
+											multiplier = MAX_MULTIPLIER;
+										}
+										else
+										{
+											multiplier = stage;
+										}
+										int stage_points = powered_tiles * POINTS_PER_TILE * multiplier + batteries * POINTS_BATTERY;
+										score += stage_points;
+										if (stage_points > best_stage)
+										{
+											best_stage = stage_points;
+										}
+										if (stage >= 2)
+										{
+											cascade++;
+										}
+										// Save results
+										stage_tiles[stage - 1] = powered_tiles;
+										stage_batteries[stage - 1] = batteries;
+										stage_multiplier[stage - 1] = multiplier;
+										stage_points_log[stage - 1] = stage_points;
+										// ---------- REPLACE POWERED WIRE TILES ----------
+										for (int i = 0; i < ROWS; i++)
+										{
+											for (int j = 0; j < COLS; j++)
+											{
+												if (power[i][j] && pieceType[i][j] != SOURCE && pieceType[i][j] != BATTERY)
+												{
+													int random_val = rand() % 100;
+													if (random_val < 30)
+													{
+														pieceType[i][j] = STRAIGHT;
+													}
+													else if (random_val < 65)
+													{
+														pieceType[i][j] = CORNER;
+													}
+													else if (random_val < 90)
+													{
+														pieceType[i][j] = TEE;
+													}
+													else
+													{
+														pieceType[i][j] = CROSS;
+													}
+													pieceRot[i][j] = rand() % 4;
+												}
+											}
+										}
+									}
+								}
+								cout << endl;
+								cout << setw(70) << setfill('=') << " " << endl;
+								cout << setfill(' ');
+								cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
+								cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
+									LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
+								cout << setw(70) << setfill('=') << " " << endl;
+								cout << setfill(' ') << endl;
+								for (int i = 0; i < ROWS; i++)
+								{
+									for (int j = 0; j < COLS; j++)
+									{
+										int peice = pieceType[i][j];
+										int rot = pieceRot[i][j];
+										for (int cr = 0; cr < CELL_R; cr++)
+										{
+											for (int cc = 0; cc < CELL_C; cc++)
+											{
+												if (power[i][j] == true)
+												{
+													canvas[i * CELL_R + cr][j * CELL_C + cc] = connected_shapes[peice][rot][cr][cc];
+												}
+												else
+												{
+													canvas[i * CELL_R + cr][j * CELL_C + cc] =	shapes[peice][rot][cr][cc];
+												}
+											}
+										}
+									}
+								}
+								for (int i = 0; i < COLS; i++)
+								{
+									if (i == 0)
+									{
+										cout << setw(7) << "";
+									}
+									cout << left << setw(CELL_C) << i + 1;
+								}
+								cout << endl;
+								// Print the canvas
+								for (int i = 0; i < ROWS * CELL_R; i++)
+								{
+									// Left row indexes
+									if (i % CELL_R == 1)
+									{
+										cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+									}
+									else
+									{
+										cout << setw(5) << " ";
+									}
+									// Main canvas row
+									for (int j = 0; j < COLS * CELL_C; j++)
+									{
+										cout << canvas[i][j];
+									}
+									// Right row indexes
+									if (i % CELL_R == 1)
+									{
+										cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+									}
+									cout << endl;
+								}
+								// Bottom column indexes
+								for (int i = 0; i < COLS; i++)
+								{
+									if (i == 0)
+									{
+										cout << setw(7) << "";
+									}
+									cout << left << setw(CELL_C) << i + 1;
+								}
+								cout << endl;
+								if (message[0] != '\0')
+								{
+									cout << endl << message << endl << endl;
+								}
+								// ---------- PRINT CIRCUIT AND CASCADE RESULTS ----------
+								for (int i = 0; i < stage; i++)
+								{
+									if (i == 0)
+									{
+										cout << "  CIRCUIT! Stage 1: ";
+									}
+									else
+									{
+										cout << "  CASCADE! Stage " << i + 1 << ": ";
+									}
+									cout << stage_tiles[i] << " tiles x " << POINTS_PER_TILE << " x" << stage_multiplier[i] << " + " << stage_batteries[i];
+									if (stage_batteries[i] == 1)
+									{
+										cout << " battery x ";
+									}
+									else
+									{
+										cout << " batteries x ";
+									}
+									cout << POINTS_BATTERY << " = " << stage_points_log[i] << " points" << endl;
+								}
+								//if (show_hint)
+								  //hints....
+							}
+						}
+					} 
+				}
+				cout << endl;
+				break;
+			}
+		}
+		case 2:
+		{
+			cout << endl << "HOW TO PLAY" << endl;
+			cout << "  The board is an 8 x 8 grid of wire tiles. Energy leaves the source S and" << endl;
+			cout << "  flows along wires. Two tiles connect only when both have an arm on the shared side." << endl;
+			cout << "  Rotate or swap tiles to build a path from S to a battery B." << endl;
+			cout << endl;
+			cout << "  When a battery is powered you complete a CIRCUIT:" << endl;
+			cout << "    - every powered wire tile is removed and replaced by a new random tile;" << endl;
+			cout << "    - points = tiles x 10 x stage multiplier + 100 for each powered battery;" << endl;
+			cout << "    - if the new tiles form another circuit, it is a CASCADE: the next stage" << endl;
+			cout << "      scores again with a bigger multiplier (x2, then x3 at most), up to 10 stages." << endl;
+			cout << endl;
+			cout << "  Each rotate or swap uses one move. Hints and help are free." << endl;
+			cout << "  Reach the target score before your moves run out to win the level." << endl;
+			cout << "  Moves you have left give a bonus of 10 points each." << endl;
+			cout << endl;
+			cout << "COMMANDS (capital or small letters both work)" << endl;
+			cout << "  R row col          Rotate a tile a quarter turn clockwise.   Example: R 4 2" << endl;
+			cout << "  S row col dir      Swap a tile with its neighbour U, D, L or R. Example: S 4 2 R" << endl;
+			cout << "  H                  Hint: suggests a good move (limited, does not use a move)" << endl;
+			cout << "  HELP               Show this list" << endl;
+			cout << "  Q                  Quit the level (asks to confirm)" << endl;
+			cout << endl;
+			cout << "SYMBOLS" << endl;
+			cout << "  S = source (energy starts here)     B = battery (connect it to score)" << endl;
+			cout << "  | and - = straight wire   + = corner, T-junction or cross   * = powered wire" << endl;
+			cout << "  Yellow = powered.  White = connected, no power.  Red arm = powered but leads nowhere." << endl;
+			cout << "  Two tiles connect only when BOTH have an arm on the side they share." << endl;
+			cout << endl;
+			break;
+		}
+		case 3:
+			cout << "High scores" << endl;
+			break;
+		case 0:
+			cout << "Goodbye." << endl;
+			is_running = false;
+			break;
+		}
+	}
+	return 0;
 }
