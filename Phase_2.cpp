@@ -1194,7 +1194,7 @@ int main()
 							}
 							cout << POINTS_BATTERY << " = " << stage_points_log[i] << " points" << endl;
 						}
-						if (show_hint) ////////////////REHKJRLKJD
+						if (show_hint) 
 						{
 							int copyType[ROWS][COLS];
 							int copyRot[ROWS][COLS];
