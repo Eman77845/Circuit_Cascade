@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include<cstdlib>
 #include <limits>
@@ -5,6 +6,7 @@
 #include <cstdio>
 #include<iomanip>
 #include<cstring>
+#include<cctype>
 using namespace std;
 // ============================================================================
 //  CIRCUIT CASCADE  -  STARTER DATA (constants and tables only, no logic)
@@ -246,7 +248,7 @@ int main()
 			// Input line was too long for the array
 			cin.clear();
 			cin.ignore(numeric_limits<streamsize>::max(), '\n');
-			cout << "Invalid name. Please try again." << endl;
+			cout << "  Invalid name. Use 1 to 20 letters, digits or spaces, with at least one letter." << endl;
 			validName = false;
 			continue;
 		}
@@ -303,8 +305,7 @@ int main()
 		}
 		if (!validName)
 		{
-			cout << "Invalid name. Use 1 to 20 letters, digits or spaces, "
-				<< "with at least one letter." << endl;
+			cout << "  Invalid name. Use 1 to 20 letters, digits or spaces, with at least one letter." << endl;
 		}
 	} while (!validName);
 	cout << "Welcome, " << name << "!" << endl << endl;
@@ -418,7 +419,7 @@ int main()
 					}
 					cin.clear();
 					cin.ignore(numeric_limits<streamsize>::max(), '\n');
-					cout << "Please type a number from 0 to 3." << endl;
+					cout << "  Please type a number." << endl;
 					continue;
 				}
 				// Trim spaces from the beginning.
@@ -449,7 +450,7 @@ int main()
 				bool level_valid = (len > 0 && len <= 6);
 				level_choice = 0;
 				//praising...
-				for (int i = 0; i < len; i++)
+				for (int i = 0; level_valid && i < len; i++)
 				{
 					if (level_input[i] < '0' || level_input[i] > '9')
 					{
@@ -464,7 +465,7 @@ int main()
 				}
 				else if (level_choice < 0 || level_choice > LEVELS)
 				{
-					cout << "Please choose 0, 1, 2 or 3." << endl;
+					cout << "  Please choose a number from 0 to " << LEVELS << " . " << endl;
 				}
 				else
 				{
@@ -592,8 +593,7 @@ int main()
 				}
 				if (batteries > 0)
 				{
-					cout << "Could not create a starting board without a circuit."
-						<< endl;
+					cout << "Could not create a starting board without a circuit." << endl;
 					break;
 				}
 				else
@@ -601,6 +601,7 @@ int main()
 					// generated board is accepted
 					int moves_left = LEVEL_MOVES[level_choice];
 					int score = 0;
+					int cascade = 0, best_stage = 0;
 					int hints_left = LEVEL_HINTS[level_choice];
 					bool is_running = true;
 					cout << endl;
@@ -739,7 +740,7 @@ int main()
 							// Store errors in message
 							if (tokenError || token_count == 0)
 							{
-								snprintf(message, LINE_SIZE, "Invalid command. Type HELP.");
+								snprintf(message, LINE_SIZE, "%s", tokenError ? " Unknown command. Type HELP for the list." : " Type a command. HELP shows the list.");
 							}
 							else
 							{
@@ -756,12 +757,12 @@ int main()
 									strcmp(tokens[0], "SWAP") == 0 || strcmp(tokens[0], "S") == 0)
 								{
 									bool is_rotate = (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0);
-									if ((is_rotate && token_count != 3) || (!is_rotate && token_count != 4)) 
+									if ((is_rotate && token_count != 3) || (!is_rotate && token_count != 4))
 									{
 										if (is_rotate)
-											snprintf(message, LINE_SIZE, "Usage: R row col");
+											snprintf(message, LINE_SIZE, " Usage: R row col   (example: R 4 2)");
 										else
-											snprintf(message, LINE_SIZE, "Usage: S row col direction");
+											snprintf(message, LINE_SIZE, " Usage: S row col U/D/L/R   (example: S 4 2 R)");
 									}
 									else
 									{
@@ -808,19 +809,16 @@ int main()
 											{
 												if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY)
 												{
-													snprintf(message, LINE_SIZE, "That tile cannot be rotated.");
+													snprintf(message, LINE_SIZE, "That tile is fixed and cannot be rotated.");
+												}
+												else if (pieceType[row][col] == CROSS)
+												{
+													snprintf(message, LINE_SIZE, " A cross looks the same in every direction. Rotating it changes nothing.");
 												}
 												else
 												{
 													pieceRot[row][col] = (pieceRot[row][col] + 1) % 4;
-													if (pieceType[row][col] == CROSS)
-													{
-														snprintf(message, LINE_SIZE, "A cross looks the same in every direction. Rotating it changes nothing.");
-													}
-													else
-													{
-														snprintf(message, LINE_SIZE, "OK. Rotated row %d, column %d.", row + 1, col + 1);
-													}
+													snprintf(message, LINE_SIZE, " OK. Rotated row %d, column %d.", row + 1, col + 1);
 													made_move = true;
 												}
 											}
@@ -838,7 +836,7 @@ int main()
 													dir = LEFT;
 												if (dir == -1)
 												{
-													snprintf(message, LINE_SIZE, "Invalid direction.");
+													snprintf(message, LINE_SIZE, " Usage: S row col U/D/L/R   (example: S 4 2 R)");
 												}
 												else
 												{
@@ -846,16 +844,17 @@ int main()
 													int new_col = col + COL_STEP[dir];
 													if (new_row < 0 || new_row >= ROWS || new_col < 0 || new_col >= COLS)
 													{
-														snprintf(message, LINE_SIZE, "Outside the board.");
+														snprintf(message, LINE_SIZE, "Both tiles must be on the board.");
 													}
 													else if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY ||
 														pieceType[new_row][new_col] == SOURCE || pieceType[new_row][new_col] == BATTERY)
 													{
-														snprintf(message, LINE_SIZE, "Fixed tiles cannot be swapped.");
+														snprintf(message, LINE_SIZE, "Fixed tiles (S and B) cannot be swapped");
 													}
-													else if (pieceType[row][col] == pieceType[new_row][new_col] && pieceRot[row][col] == pieceRot[new_row][new_col])
+													else if (pieceType[row][col] == pieceType[new_row][new_col] && (pieceRot[row][col] == pieceRot[new_row][new_col] ||
+															pieceType[row][col] == CROSS || (pieceType[row][col] == STRAIGHT && pieceRot[row][col] % 2 == pieceRot[new_row][new_col] % 2)))
 													{
-														snprintf(message, LINE_SIZE, "The two tiles are identical.");
+														snprintf(message, LINE_SIZE, " The two tiles are identical. Swapping changes nothing.");
 													}
 													else
 													{
@@ -865,7 +864,7 @@ int main()
 														temp = pieceRot[row][col];
 														pieceRot[row][col] = pieceRot[new_row][new_col];
 														pieceRot[new_row][new_col] = temp;
-														snprintf(message, LINE_SIZE, "OK. Swapped row %d, column %d with its neighbour %c.", row + 1, col + 1, DIR_LETTER[dir]);
+														snprintf(message, LINE_SIZE, " OK. Swapped row %d, column %d with its neighbour %c.", row + 1, col + 1, DIR_LETTER[dir]);
 														made_move = true;
 													}
 												}
@@ -881,7 +880,7 @@ int main()
 									if (token_count != 1)
 										snprintf(message, LINE_SIZE, "Usage: H");
 									else if (hints_left <= 0)
-										snprintf(message, LINE_SIZE, "No hints left.");
+										snprintf(message, LINE_SIZE, " No hints left in this level.");
 									else
 									{
 										show_hint = true;
@@ -954,250 +953,451 @@ int main()
 								// ---------- UNKNOWN COMMAND ----------
 								else
 								{
-									snprintf(message, LINE_SIZE, "Unknown command. Type HELP.");
+									snprintf(message, LINE_SIZE, " Unknown command. Type HELP for the list.");
 								}
-								int stage = 0;
-								int cascade = 0, best_stage = 0;
-								// Save cascade results so they can be printed after the board
-								int stage_tiles[MAX_STAGES];
-								int stage_batteries[MAX_STAGES];
-								int stage_multiplier[MAX_STAGES];
-								int stage_points_log[MAX_STAGES];
-								// ---------- POWER CHECKING AND CASCADES ----------
-								if (made_move)
+							}
+						}
+						int stage = 0;
+						// Save cascade results so they can be printed after the board
+						int stage_tiles[MAX_STAGES];
+						int stage_batteries[MAX_STAGES];
+						int stage_multiplier[MAX_STAGES];
+						int stage_points_log[MAX_STAGES];
+						// ---------- POWER CHECKING AND CASCADES ----------
+						if (made_move)
+						{
+							int source_x = 0, source_y = 0;
+							for (int i = 0; i < ROWS; i++)
+							{
+								for (int j = 0; j < COLS; j++)
 								{
-									int source_x = 0, source_y = 0;
-									for (int i = 0; i < ROWS; i++)
+									if (pieceType[i][j] == SOURCE)
 									{
-										for (int j = 0; j < COLS; j++)
-										{
-											if (pieceType[i][j] == SOURCE)
-											{
-												source_x = i;
-												source_y = j;
-											}
-										}
-									}
-									while (true)
-									{
-										for (int i = 0; i < ROWS; i++)
-										{
-											for (int j = 0; j < COLS; j++)
-											{
-												power[i][j] = false;
-											}
-										}
-										int queuer[CELLS], queuec[CELLS];
-										int head = 0, tail = 0;
-										queuer[tail] = source_x;
-										queuec[tail] = source_y;
-										power[source_x][source_y] = true;
-										tail++;
-										while (head < tail)
-										{
-											int r = queuer[head];
-											int c = queuec[head];
-											head++;
-											int curr_piece = pieceType[r][c];
-											int curr_rot = pieceRot[r][c];
-											for (int dir = 0; dir < DIRS; dir++)
-											{
-												int nr = r + ROW_STEP[dir];
-												int nc = c + COL_STEP[dir];
-												if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !power[nr][nc])
-												{
-													int next_piece = pieceType[nr][nc];
-													int next_rot = pieceRot[nr][nc];
-													int opposite_dir = (dir + 2) % DIRS;
-													int currentSide = (dir - curr_rot + DIRS) % DIRS;
-													int nextSide = (opposite_dir - next_rot + DIRS) % DIRS;
-													if (BASE_OPEN[curr_piece][currentSide] && BASE_OPEN[next_piece][nextSide])
-													{
-														power[nr][nc] = true;
-														queuer[tail] = nr;
-														queuec[tail] = nc;
-														tail++;
-													}
-												}
-											}
-										}
-										batteries = 0;
-										for (int i = 0; i < ROWS; i++)
-										{
-											for (int j = 0; j < COLS; j++)
-											{
-												if (pieceType[i][j] == BATTERY && power[i][j])
-												{
-													batteries++;
-												}
-											}
-										}
-										powered_tiles = tail - 1 - batteries;
-										// End the cascade if no battery is powered or the maximum number of stages is reached
-										if (batteries == 0 || stage >= MAX_STAGES)
-										{
-											break;
-										}
-										// ---------- STAGE AND SCORE ----------
-										stage++;
-										int multiplier;
-										if (stage > MAX_MULTIPLIER)
-										{
-											multiplier = MAX_MULTIPLIER;
-										}
-										else
-										{
-											multiplier = stage;
-										}
-										int stage_points = powered_tiles * POINTS_PER_TILE * multiplier + batteries * POINTS_BATTERY;
-										score += stage_points;
-										if (stage_points > best_stage)
-										{
-											best_stage = stage_points;
-										}
-										if (stage >= 2)
-										{
-											cascade++;
-										}
-										// Save results
-										stage_tiles[stage - 1] = powered_tiles;
-										stage_batteries[stage - 1] = batteries;
-										stage_multiplier[stage - 1] = multiplier;
-										stage_points_log[stage - 1] = stage_points;
-										// ---------- REPLACE POWERED WIRE TILES ----------
-										for (int i = 0; i < ROWS; i++)
-										{
-											for (int j = 0; j < COLS; j++)
-											{
-												if (power[i][j] && pieceType[i][j] != SOURCE && pieceType[i][j] != BATTERY)
-												{
-													int random_val = rand() % 100;
-													if (random_val < 30)
-													{
-														pieceType[i][j] = STRAIGHT;
-													}
-													else if (random_val < 65)
-													{
-														pieceType[i][j] = CORNER;
-													}
-													else if (random_val < 90)
-													{
-														pieceType[i][j] = TEE;
-													}
-													else
-													{
-														pieceType[i][j] = CROSS;
-													}
-													pieceRot[i][j] = rand() % 4;
-												}
-											}
-										}
+										source_x = i;
+										source_y = j;
 									}
 								}
-								cout << endl;
-								cout << setw(70) << setfill('=') << " " << endl;
-								cout << setfill(' ');
-								cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
-								cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
-									LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
-								cout << setw(70) << setfill('=') << " " << endl;
-								cout << setfill(' ') << endl;
+							}
+							while (true)
+							{
 								for (int i = 0; i < ROWS; i++)
 								{
 									for (int j = 0; j < COLS; j++)
 									{
-										int peice = pieceType[i][j];
-										int rot = pieceRot[i][j];
-										for (int cr = 0; cr < CELL_R; cr++)
+										power[i][j] = false;
+									}
+								}
+								int queuer[CELLS], queuec[CELLS];
+								int head = 0, tail = 0;
+								queuer[tail] = source_x;
+								queuec[tail] = source_y;
+								power[source_x][source_y] = true;
+								tail++;
+								while (head < tail)
+								{
+									int r = queuer[head];
+									int c = queuec[head];
+									head++;
+									int curr_piece = pieceType[r][c];
+									int curr_rot = pieceRot[r][c];
+									for (int dir = 0; dir < DIRS; dir++)
+									{
+										int nr = r + ROW_STEP[dir];
+										int nc = c + COL_STEP[dir];
+										if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !power[nr][nc])
 										{
-											for (int cc = 0; cc < CELL_C; cc++)
+											int next_piece = pieceType[nr][nc];
+											int next_rot = pieceRot[nr][nc];
+											int opposite_dir = (dir + 2) % DIRS;
+											int currentSide = (dir - curr_rot + DIRS) % DIRS;
+											int nextSide = (opposite_dir - next_rot + DIRS) % DIRS;
+											if (BASE_OPEN[curr_piece][currentSide] && BASE_OPEN[next_piece][nextSide])
 											{
-												if (power[i][j] == true)
-												{
-													canvas[i * CELL_R + cr][j * CELL_C + cc] = connected_shapes[peice][rot][cr][cc];
-												}
-												else
-												{
-													canvas[i * CELL_R + cr][j * CELL_C + cc] =	shapes[peice][rot][cr][cc];
-												}
+												power[nr][nc] = true;
+												queuer[tail] = nr;
+												queuec[tail] = nc;
+												tail++;
 											}
 										}
 									}
 								}
-								for (int i = 0; i < COLS; i++)
+								batteries = 0;
+								for (int i = 0; i < ROWS; i++)
 								{
-									if (i == 0)
+									for (int j = 0; j < COLS; j++)
 									{
-										cout << setw(7) << "";
+										if (pieceType[i][j] == BATTERY && power[i][j])
+										{
+											batteries++;
+										}
 									}
-									cout << left << setw(CELL_C) << i + 1;
 								}
-								cout << endl;
-								// Print the canvas
-								for (int i = 0; i < ROWS * CELL_R; i++)
+								powered_tiles = tail - 1 - batteries;
+								// End the cascade if no battery is powered or the maximum number of stages is reached
+								if (batteries == 0 || stage >= MAX_STAGES)
 								{
-									// Left row indexes
-									if (i % CELL_R == 1)
-									{
-										cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
-									}
-									else
-									{
-										cout << setw(5) << " ";
-									}
-									// Main canvas row
-									for (int j = 0; j < COLS * CELL_C; j++)
-									{
-										cout << canvas[i][j];
-									}
-									// Right row indexes
-									if (i % CELL_R == 1)
-									{
-										cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
-									}
-									cout << endl;
+									break;
 								}
-								// Bottom column indexes
-								for (int i = 0; i < COLS; i++)
+								// ---------- STAGE AND SCORE ----------
+								stage++;
+								int multiplier;
+								if (stage > MAX_MULTIPLIER)
 								{
-									if (i == 0)
-									{
-										cout << setw(7) << "";
-									}
-									cout << left << setw(CELL_C) << i + 1;
+									multiplier = MAX_MULTIPLIER;
 								}
-								cout << endl;
-								if (message[0] != '\0')
+								else
 								{
-									cout << endl << message << endl << endl;
+									multiplier = stage;
 								}
-								// ---------- PRINT CIRCUIT AND CASCADE RESULTS ----------
-								for (int i = 0; i < stage; i++)
+								int stage_points = powered_tiles * POINTS_PER_TILE * multiplier + batteries * POINTS_BATTERY;
+								score += stage_points;
+								if (stage_points > best_stage)
 								{
-									if (i == 0)
-									{
-										cout << "  CIRCUIT! Stage 1: ";
-									}
-									else
-									{
-										cout << "  CASCADE! Stage " << i + 1 << ": ";
-									}
-									cout << stage_tiles[i] << " tiles x " << POINTS_PER_TILE << " x" << stage_multiplier[i] << " + " << stage_batteries[i];
-									if (stage_batteries[i] == 1)
-									{
-										cout << " battery x ";
-									}
-									else
-									{
-										cout << " batteries x ";
-									}
-									cout << POINTS_BATTERY << " = " << stage_points_log[i] << " points" << endl;
+									best_stage = stage_points;
 								}
-								//if (show_hint)
-								  //hints....
+								if (stage >= 2)
+								{
+									cascade++;
+								}
+								// Save results
+								stage_tiles[stage - 1] = powered_tiles;
+								stage_batteries[stage - 1] = batteries;
+								stage_multiplier[stage - 1] = multiplier;
+								stage_points_log[stage - 1] = stage_points;
+								// ---------- REPLACE POWERED WIRE TILES ----------
+								for (int i = 0; i < ROWS; i++)
+								{
+									for (int j = 0; j < COLS; j++)
+									{
+										if (power[i][j] && pieceType[i][j] != SOURCE && pieceType[i][j] != BATTERY)
+										{
+											int random_val = rand() % 100;
+											if (random_val < 30)
+											{
+												pieceType[i][j] = STRAIGHT;
+											}
+											else if (random_val < 65)
+											{
+												pieceType[i][j] = CORNER;
+											}
+											else if (random_val < 90)
+											{
+												pieceType[i][j] = TEE;
+											}
+											else
+											{
+												pieceType[i][j] = CROSS;
+											}
+											pieceRot[i][j] = rand() % 4;
+										}
+									}
+								}
 							}
 						}
-					} 
+						if (made_move && stage == 0) strcat(message, " No circuit yet.");
+						cout << endl;
+						cout << setw(70) << setfill('=') << " " << endl;
+						cout << setfill(' ');
+						cout << " LEVEL " << level_choice + 1 << " : " << LEVEL_NAME[level_choice] << "         Player : " << name << endl;
+						cout << " Moves left: " << moves_left << "/" << LEVEL_MOVES[level_choice] << "     Score: " << score << "/" <<
+							LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
+						cout << setw(70) << setfill('=') << " " << endl;
+						cout << setfill(' ') << endl;
+						for (int i = 0; i < ROWS; i++)
+						{
+							for (int j = 0; j < COLS; j++)
+							{
+								int peice = pieceType[i][j];
+								int rot = pieceRot[i][j];
+								for (int cr = 0; cr < CELL_R; cr++)
+								{
+									for (int cc = 0; cc < CELL_C; cc++)
+									{
+										if (power[i][j] == true)
+										{
+											canvas[i * CELL_R + cr][j * CELL_C + cc] = connected_shapes[peice][rot][cr][cc];
+										}
+										else
+										{
+											canvas[i * CELL_R + cr][j * CELL_C + cc] = shapes[peice][rot][cr][cc];
+										}
+									}
+								}
+							}
+						}
+						for (int i = 0; i < COLS; i++)
+						{
+							if (i == 0)
+							{
+								cout << setw(7) << "";
+							}
+							cout << left << setw(CELL_C) << i + 1;
+						}
+						cout << endl;
+						// Print the canvas
+						for (int i = 0; i < ROWS * CELL_R; i++)
+						{
+							// Left row indexes
+							if (i % CELL_R == 1)
+							{
+								cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+							}
+							else
+							{
+								cout << setw(5) << " ";
+							}
+							// Main canvas row
+							for (int j = 0; j < COLS * CELL_C; j++)
+							{
+								cout << canvas[i][j];
+							}
+							// Right row indexes
+							if (i % CELL_R == 1)
+							{
+								cout << right << setw(3) << (i / CELL_R) + 1 << "  ";
+							}
+							cout << endl;
+						}
+						// Bottom column indexes
+						for (int i = 0; i < COLS; i++)
+						{
+							if (i == 0)
+							{
+								cout << setw(7) << "";
+							}
+							cout << left << setw(CELL_C) << i + 1;
+						}
+						cout << endl;
+						if (message[0] != '\0')
+						{
+							cout << endl << message << endl << endl;
+						}
+						// ---------- PRINT CIRCUIT AND CASCADE RESULTS ----------
+						for (int i = 0; i < stage; i++)
+						{
+							if (i == 0)
+							{
+								cout << "  CIRCUIT! Stage 1: ";
+							}
+							else
+							{
+								cout << "  CASCADE! Stage " << i + 1 << ": ";
+							}
+							cout << stage_tiles[i] << " tiles x " << POINTS_PER_TILE << " x" << stage_multiplier[i] << " + " << stage_batteries[i];
+							if (stage_batteries[i] == 1)
+							{
+								cout << " battery x ";
+							}
+							else
+							{
+								cout << " batteries x ";
+							}
+							cout << POINTS_BATTERY << " = " << stage_points_log[i] << " points" << endl;
+						}
+						if (show_hint) ////////////////REHKJRLKJD
+						{
+							int copyType[ROWS][COLS];
+							int copyRot[ROWS][COLS];
+							int best_score = -1;
+							int rbest_row = -1, rbest_col = -1, rbest_powered = 0;
+							int sbest_row = -1, sbest_col = -1;
+							int sbest_swap = -1, sbest_powered = 0;
+							bool found_hint = false;
+							bool is_swap_best = false;
+							bool circuit = false;
+							int source_x = 0, source_y = 0;
+							for (int i = 0; i < ROWS; i++)
+							{
+								for (int j = 0; j < COLS; j++)
+								{
+									if (pieceType[i][j] == SOURCE)
+									{
+										source_x = i;
+										source_y = j;
+									}
+								}
+							}
+							// pass 0 = original board
+							// pass 1 = test rotations
+							// pass 2 = test swaps
+							for (int pass = 0; pass < 3; pass++)
+							{
+								for (int i = 0; i < ROWS; i++)
+								{
+									for (int j = 0; j < COLS; j++)
+									{
+										// Check the original board only once
+										if (pass == 0 && (i != 0 || j != 0))
+											continue;
+										// Skip fixed tiles when testing moves
+										if (pass != 0 && (pieceType[i][j] == SOURCE || pieceType[i][j] == BATTERY))
+											continue;
+										int direction_count = (pass == 2) ? DIRS : 1;
+										for (int dir = 0; dir < direction_count; dir++)
+										{
+											int nr = i, nc = j;
+											// Check the neighboring tile for swaps
+											if (pass == 2)
+											{
+												nr = i + ROW_STEP[dir];
+												nc = j + COL_STEP[dir];
+												if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS)
+													continue;
+												if (pieceType[nr][nc] == SOURCE || pieceType[nr][nc] == BATTERY)
+													continue;
+											}
+											// Copy the real board
+											for (int r = 0; r < ROWS; r++)
+											{
+												for (int c = 0; c < COLS; c++)
+												{
+													copyType[r][c] = pieceType[r][c];
+													copyRot[r][c] = pieceRot[r][c];
+												}
+											}
+											// ---------- TEST ROTATION ----------
+											if (pass == 1)
+											{
+												copyRot[i][j] = (copyRot[i][j] + 1) % 4;
+											}
+											// ---------- TEST SWAP ----------
+											else if (pass == 2)
+											{
+												int temp = copyType[i][j];
+												copyType[i][j] = copyType[nr][nc];
+												copyType[nr][nc] = temp;
+												temp = copyRot[i][j];
+												copyRot[i][j] = copyRot[nr][nc];
+												copyRot[nr][nc] = temp;
+											}
+											// ---------- CHECK POWER ----------
+											bool power[ROWS][COLS] = {};
+											int queuer[CELLS], queuec[CELLS];
+											int head = 0, tail = 0;
+											queuer[tail] = source_x;
+											queuec[tail] = source_y;
+											power[source_x][source_y] = true;
+											tail++;
+											while (head < tail)
+											{
+												int r = queuer[head];
+												int c = queuec[head];
+												head++;
+												int curr_piece = copyType[r][c];
+												int curr_rot = copyRot[r][c];
+												for (int d = 0; d < DIRS; d++)
+												{
+													int next_row = r + ROW_STEP[d];
+													int next_col = c + COL_STEP[d];
+													if (next_row < 0 || next_row >= ROWS || next_col < 0 || next_col >= COLS)
+														continue;
+													if (power[next_row][next_col])
+														continue;
+													int opposite_dir = (d + 2) % DIRS;
+													int currentSide = (d - curr_rot + DIRS) % DIRS;
+													int nextSide = (opposite_dir - copyRot[next_row][next_col] + DIRS) % DIRS;
+													if (BASE_OPEN[curr_piece][currentSide] && BASE_OPEN[copyType[next_row][next_col]][nextSide])
+													{
+														power[next_row][next_col] = true;
+														queuer[tail] = next_row;
+														queuec[tail] = next_col;
+														tail++;
+													}
+												}
+											}
+											int test_batteries = 0;
+											for (int r = 0; r < ROWS; r++)
+											{
+												for (int c = 0; c < COLS; c++)
+												{
+													if (copyType[r][c] == BATTERY && power[r][c])
+													{
+														test_batteries++;
+													}
+												}
+											}
+											int test_powered_tiles = tail - 1 - test_batteries;
+											int score = test_batteries * 1000 + test_powered_tiles * 10;
+											// Save the original board's score
+											if (pass == 0)
+											{
+												best_score = score;
+												continue;
+											}
+											// ---------- BEST ROTATION ----------
+											if (pass == 1 && best_score < score)
+											{
+												found_hint = true;
+												is_swap_best = false;
+												circuit = (test_batteries > 0);
+												best_score = score;
+												rbest_row = i;
+												rbest_col = j;
+												rbest_powered = test_powered_tiles;
+											}
+											// ---------- BEST SWAP ----------
+											if (pass == 2 && best_score < score && test_batteries > 0)
+											{
+												found_hint = true;
+												is_swap_best = true;
+												circuit = true;
+												best_score = score;
+												sbest_row = i;
+												sbest_col = j;
+												sbest_swap = dir;
+												sbest_powered = test_powered_tiles;
+											}
+										}
+									}
+								}
+							}
+							// ---------- PREPARE HINT MESSAGE ----------
+							if (!found_hint)
+							{
+								snprintf(message, LINE_SIZE, "Hint: No single move improves the circuit right now.");
+							}
+							else if (circuit)
+							{
+								if (is_swap_best)
+								{
+									snprintf(message, LINE_SIZE, "Hint: S %d %d %c completes the circuit!", sbest_row + 1, sbest_col + 1, DIR_LETTER[sbest_swap]);
+								}
+								else
+								{
+									snprintf(message, LINE_SIZE, "Hint: R %d %d completes the circuit!", rbest_row + 1, rbest_col + 1);
+								}
+							}
+							else
+							{
+								if (is_swap_best)
+								{
+									snprintf(message, LINE_SIZE, "Hint: S %d %d %c grows the powered network to %d tiles.", sbest_row + 1, sbest_col + 1, DIR_LETTER[sbest_swap], sbest_powered);
+								}
+								else
+								{
+									snprintf(message, LINE_SIZE, "Hint: R %d %d grows the powered network to %d tiles.", rbest_row + 1, rbest_col + 1, rbest_powered);
+								}
+							}
+							if (message[0] != '\0')
+							{
+								cout << endl << message << endl << endl;
+							}
+						}
+					}
+					if (score >= LEVEL_TARGET[level_choice])
+					{
+						int bonus = moves_left * BONUS_PER_MOVE;
+						score += bonus;
+						cout << endl << "*** LEVEL COMPLETE! ***" << endl;
+						cout << "Score " << score - bonus << " + bonus " << bonus << " (" << moves_left << " moves left x " << BONUS_PER_MOVE << ") = " << score << endl;
+						cout << "Moves used: " << (LEVEL_MOVES[level_choice] - moves_left) << "   Best stage: " << best_stage << " points" << "   Cascades: " << cascade << endl;
+					}
+					else if (moves_left == 0)
+					{
+						cout << endl << "*** OUT OF MOVES ***" << endl;
+						cout << "Final score: " << score << " / " << LEVEL_TARGET[level_choice] << endl;
+						cout << "Moves used: " << LEVEL_MOVES[level_choice]<< "   Best stage: " << best_stage << " points" << "   Cascades: " << cascade << endl;
+					}
 				}
 				cout << endl;
 				break;
