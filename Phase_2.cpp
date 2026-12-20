@@ -89,7 +89,6 @@ const int TOKEN_SIZE = 20;
 // Set DEV_TEST to 1, 2, 3 or 4 to start every level with test board V1 to V4
 // instead of random tiles. Set it back to 0 before you submit.
 // Each cell is 2 characters: the tile code, then its rotation (0 to 3).
-const int dev_test = 0;
 const int DEV_TEST = 0;
 const char TEST_BOARD[4][ROWS][2 * COLS + 1] = {
 	{ // V1
@@ -224,15 +223,17 @@ const char connected_shapes[6][4][CELL_R][CELL_C] = {
 		{ { ' ',' ','|',' ',' ' },{ '-','[','B',']','-' },{ ' ',' ','|',' ',' ' } },
 	},
 };
+// ============== MAIN PROGRAM ==============
 int main()
 {
-	srand(time(0));
+	srand((unsigned)time(0));
 	cout << setw(70) << setfill('=') << " " << endl;
 	cout << setfill(' ');
 	cout << setw(15) << "C I R C U T" << setw(15) << "C A S C A D E" << endl;
 	cout << setw(35) << "connect the source to bettries." << setw(20) << "Trigger cascades." << endl;
 	cout << setw(70) << setfill('=') << " " << endl;
 	cout << setfill(' ');
+	// ========== D1 - Name input and validation ============
 	char name[LINE_SIZE];
 	bool validName = false;
 	do
@@ -242,7 +243,6 @@ int main()
 		{
 			if (cin.eof())
 			{
-				cout << endl << "Input ended. Goodbye." << endl;
 				return 0;
 			}
 			// Input line was too long for the array
@@ -309,8 +309,14 @@ int main()
 		}
 	} while (!validName);
 	cout << "Welcome, " << name << "!" << endl << endl;
+	// ===== D7 - High-score storage in memory =====
+	char high_names[MAX_SCORES][NAME_SIZE] = {};
+	int high_scores[MAX_SCORES] = {};
+	int high_levels[MAX_SCORES] = {};
+	int high_count = 0;
+	// ===== D1 - Main menu =====
 	bool is_running = true;
-	while (is_running)
+	while (is_running) // main menu loop
 	{
 		int low = 0;
 		int high = 3;
@@ -321,6 +327,7 @@ int main()
 		cout << "  0  Exit" << endl;
 		bool is_range = false;
 		int val = 0;
+		// DUPLICATE 1 of 2: Menu number validation (D1, main menu).
 		do
 		{
 			cout << "Choice: ";
@@ -329,7 +336,6 @@ int main()
 			{
 				if (cin.eof())
 				{
-					cout << endl << "Input ended. Goodbye." << endl;
 					return 0;
 				}
 				cin.clear();
@@ -397,15 +403,17 @@ int main()
 		} while (!is_range);
 		switch (val)
 		{
+			// ===== D1 - Level menu =====
 		case 1:
 		{
 			cout << endl << "CHOOSE A LEVEL " << endl;
 			for (int i = 0; i < LEVELS;i++)
 				cout << "  " << i + 1 << "  " << LEVEL_NAME[i] << "  moves " << LEVEL_MOVES[i] << "  target " << LEVEL_TARGET[i]
 				<< "  hints " << LEVEL_HINTS[i] << endl;
-			cout << "  0 Back " << endl;
+			cout << "  0  Back " << endl;
 			bool level_is_range = false;
 			int level_choice = 0;
+			// DUPLICATE 2 of 2: Menu number validation (D1, level menu).
 			do
 			{
 				char level_input[LINE_SIZE];
@@ -414,7 +422,6 @@ int main()
 				{
 					if (cin.eof())
 					{
-						cout << endl << "Input ended. Goodbye." << endl;
 						return 0;
 					}
 					cin.clear();
@@ -479,6 +486,7 @@ int main()
 			}
 			else
 			{
+				// ===== D2 - Start the selected level =====
 				level_choice = level_choice - 1;
 				int pieceType[ROWS][COLS];
 				int pieceRot[ROWS][COLS];
@@ -489,52 +497,75 @@ int main()
 				// Find the source coordinates for the selected level.
 				int source_x = -1;
 				int source_y = -1;
-				for (int i = 0; i < ROWS; i++)
-				{
-					for (int j = 0; j < COLS; j++)
-					{
-						if (LEVEL_LAYOUT[level_choice][i][j] == 'S')
-						{
-							source_x = i;
-							source_y = j;
-						}
-					}
-				}
 				// Keep generating boards while at least one battery is powered
+				const int testIndex = (DEV_TEST >= 1 && DEV_TEST <= 4) ? DEV_TEST - 1 : 0;
 				while (batteries > 0 && tries < START_TRIES)
 				{
 					tries++;
+					source_x = -1;
+					source_y = -1;
 					for (int i = 0; i < ROWS; i++)
 					{
 						for (int j = 0; j < COLS; j++)
 						{
-							char layoutCell = LEVEL_LAYOUT[level_choice][i][j];
-
-							if (layoutCell == 'S')
+							// ---------- LOAD TEST BOARD ----------
+							if (DEV_TEST >= 1 && DEV_TEST <= 4)
 							{
-								pieceType[i][j] = 4;
-								pieceRot[i][j] = 0;
+								char tileCode = TEST_BOARD[testIndex][i][2 * j];
+								char rotationCode = TEST_BOARD[testIndex][i][2 * j + 1];
+								int tileType = 0;
+								// Find the tile type using TILE_CODE
+								while (tileType < TILE_TYPES && TILE_CODE[tileType] != tileCode)
+								{
+									tileType++;
+								}
+								if (tileType == TILE_TYPES)
+								{
+									cout << "Invalid test board." << endl;
+									return 1;
+								}
+								pieceType[i][j] = tileType;
+								pieceRot[i][j] = rotationCode - '0';
 							}
-							else if (layoutCell == 'B')
-							{
-								pieceType[i][j] = 5;
-								pieceRot[i][j] = 0;
-							}
+							// ---------- GENERATE NORMAL BOARD ----------
 							else
 							{
-								int random_val = rand() % 100;
-								if (random_val < 30)
-									pieceType[i][j] = 0;
-								else if (random_val < 65)
-									pieceType[i][j] = 1;
-								else if (random_val < 90)
-									pieceType[i][j] = 2;
+								char layoutCell = LEVEL_LAYOUT[level_choice][i][j];
+								if (layoutCell == 'S')
+								{
+									pieceType[i][j] = SOURCE;
+									pieceRot[i][j] = 0;
+								}
+								else if (layoutCell == 'B')
+								{
+									pieceType[i][j] = BATTERY;
+									pieceRot[i][j] = 0;
+								}
 								else
-									pieceType[i][j] = 3;
-								pieceRot[i][j] = rand() % 4;
+								{
+									// DUPLICATE 1 of 2: Weighted random tile selection (D2 and D6).
+									int random_val = rand() % 100;
+									if (random_val < 30)
+										pieceType[i][j] = STRAIGHT;
+									else if (random_val < 65)
+										pieceType[i][j] = CORNER;
+									else if (random_val < 90)
+										pieceType[i][j] = TEE;
+									else
+										pieceType[i][j] = CROSS;
+									pieceRot[i][j] = rand() % 4;
+								}
+							}
+							// Find the source on the actual board
+							if (pieceType[i][j] == SOURCE)
+							{
+								source_x = i;
+								source_y = j;
 							}
 						}
 					}
+					// ===== D5 - Check the starting board's powered network =====
+					// DUPLICATE 1 of 3: Network search (D2, D5 and D7).
 					for (int i = 0; i < ROWS; i++)
 					{
 						for (int j = 0; j < COLS; j++)
@@ -603,7 +634,8 @@ int main()
 					int score = 0;
 					int cascade = 0, best_stage = 0;
 					int hints_left = LEVEL_HINTS[level_choice];
-					bool is_running = true;
+					bool level_running = true;
+					// ===== D3 - Initial level header and board =====
 					cout << endl;
 					cout << setw(70) << setfill('=') << " " << endl;
 					cout << setfill(' ');
@@ -612,6 +644,7 @@ int main()
 						LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
 					cout << setw(70) << setfill('=') << " " << endl;
 					cout << setfill(' ') << endl;
+					// DUPLICATE 1 of 2: Stamp and display the board (D3, initial screen).
 					char canvas[ROWS * CELL_R][COLS * CELL_C];
 					for (int i = 0; i < ROWS; ++i)
 					{
@@ -677,8 +710,10 @@ int main()
 					}
 					cout << endl << endl;
 					cout << "OK. Build a path from S to a battery B." << endl << endl;
-					while (moves_left > 0 && score < LEVEL_TARGET[level_choice] && is_running)
+					// ===== LEVEL GAMEPLAY LOOP =====
+					while (moves_left > 0 && score < LEVEL_TARGET[level_choice] && level_running)
 					{
+						// ===== D4 - Read and validate commands =====
 						char message[LINE_SIZE] = {};
 						message[0] = '\0';
 						char command[LINE_SIZE];
@@ -694,8 +729,7 @@ int main()
 						{
 							if (cin.eof())
 							{
-								is_running = false;
-								break;
+								return 0;
 							}
 							cin.clear();
 							cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -737,7 +771,6 @@ int main()
 								tokens[token_count][char_pos] = '\0';
 								token_count++;
 							}
-							// Store errors in message
 							if (tokenError || token_count == 0)
 							{
 								snprintf(message, LINE_SIZE, "%s", tokenError ? " Unknown command. Type HELP for the list." : " Type a command. HELP shows the list.");
@@ -753,11 +786,57 @@ int main()
 									}
 								}
 								// ---------- ROTATE AND SWAP ----------
-								if (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0 ||
-									strcmp(tokens[0], "SWAP") == 0 || strcmp(tokens[0], "S") == 0)
+								if (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0 || strcmp(tokens[0], "SWAP") == 0 || strcmp(tokens[0], "S") == 0)
 								{
 									bool is_rotate = (strcmp(tokens[0], "ROTATE") == 0 || strcmp(tokens[0], "R") == 0);
-									if ((is_rotate && token_count != 3) || (!is_rotate && token_count != 4))
+									int r_in = -1, c_in = -1;
+									int dir = -1;
+									// ---------- CHECK NUMBER OF TOKENS ----------
+									valid = (token_count == (is_rotate ? 3 : 4));
+									// ---------- CHECK NUMBERS ----------
+									if (valid)
+									{
+										for (int i = 1; i <= 2; i++)
+										{
+											int result = 0;
+											if (tokens[i][0] == '\0')
+											{
+												valid = false;
+												break;
+											}
+											for (int j = 0; tokens[i][j] != '\0'; j++)
+											{
+												if (tokens[i][j] < '0' || tokens[i][j] > '9' || j >= 7)
+												{
+													valid = false;
+													break;
+												}
+												result = result * 10 + (tokens[i][j] - '0');
+											}
+											if (!valid)
+												break;
+											if (i == 1)
+												r_in = result;
+											else
+												c_in = result;
+										}
+									}
+									// ---------- CHECK DIRECTION ----------
+									if (valid && !is_rotate)
+									{
+										if (strcmp(tokens[3], "UP") == 0 || strcmp(tokens[3], "U") == 0)
+											dir = UP;
+										else if (strcmp(tokens[3], "RIGHT") == 0 || strcmp(tokens[3], "R") == 0)
+											dir = RIGHT;
+										else if (strcmp(tokens[3], "DOWN") == 0 || strcmp(tokens[3], "D") == 0)
+											dir = DOWN;
+										else if (strcmp(tokens[3], "LEFT") == 0 || strcmp(tokens[3], "L") == 0)
+											dir = LEFT;
+										if (dir == -1)
+											valid = false;
+									}
+									// ---------- INVALID COMMAND FORMAT ----------
+									if (!valid)
 									{
 										if (is_rotate)
 											snprintf(message, LINE_SIZE, " Usage: R row col   (example: R 4 2)");
@@ -766,113 +845,65 @@ int main()
 									}
 									else
 									{
-										int r_in = 0, c_in = 0;
-										valid = true;
-										// Convert row and column into integers
-										for (int i = 1; i <= 2; i++)
+										int row = r_in - 1;
+										int col = c_in - 1;
+										// ---------- ROTATE ----------
+										if (is_rotate)
 										{
-											int result = 0;
-											for (int j = 0; tokens[i][j] != '\0'; j++)
+											if (row < 0 || row >= ROWS || col < 0 || col >= COLS)
 											{
-												if (tokens[i][j] < '0' || tokens[i][j] > '9')
-												{
-													valid = false;
-													break;
-												}
-												result = result * 10 + (tokens[i][j] - '0');
-												if (result > 8)
-												{
-													valid = false;
-													break;
-												}
+												snprintf(message, LINE_SIZE, "Row and Columns must be 1 to 8");
 											}
-											if (!valid || result < 1)
+											else if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY)
 											{
-												valid = false;
-												break;
+												snprintf(message, LINE_SIZE, "That tile is fixed and cannot be rotated.");
 											}
-											if (i == 1)
-												r_in = result;
+											else if (pieceType[row][col] == CROSS)
+											{
+												snprintf(message, LINE_SIZE, " A cross looks the same in every direction. Rotating it changes nothing.");
+											}
 											else
-												c_in = result;
+											{
+												pieceRot[row][col] = (pieceRot[row][col] + 1) % 4;
+												snprintf(message, LINE_SIZE, " OK. Rotated row %d, column %d.", row + 1, col + 1);
+												made_move = true;
+											}
 										}
-										if (!valid)
-										{
-											snprintf(message, LINE_SIZE, "Row and column must be from 1 to 8.");
-										}
+										// ---------- SWAP ----------
 										else
 										{
-											int row = r_in - 1;
-											int col = c_in - 1;
-											// ---------- ROTATE ----------
-											if (is_rotate)
+											int nr = row + ROW_STEP[dir];
+											int nc = col + COL_STEP[dir];
+											if (row < 0 || row >= ROWS || col < 0 || col >= COLS || nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS)
 											{
-												if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY)
-												{
-													snprintf(message, LINE_SIZE, "That tile is fixed and cannot be rotated.");
-												}
-												else if (pieceType[row][col] == CROSS)
-												{
-													snprintf(message, LINE_SIZE, " A cross looks the same in every direction. Rotating it changes nothing.");
-												}
-												else
-												{
-													pieceRot[row][col] = (pieceRot[row][col] + 1) % 4;
-													snprintf(message, LINE_SIZE, " OK. Rotated row %d, column %d.", row + 1, col + 1);
-													made_move = true;
-												}
+												snprintf(message, LINE_SIZE, "Both tiles must be on the board.");
 											}
-											// ---------- SWAP ----------
+											else if (pieceType[row][col] == pieceType[nr][nc] && (pieceType[row][col] == CROSS || pieceRot[row][col] == pieceRot[nr][nc] ||
+												(pieceType[row][col] == STRAIGHT && pieceRot[row][col] % 2 == pieceRot[nr][nc] % 2)))
+											{
+												snprintf(message, LINE_SIZE, " The two tiles are identical. Swapping changes nothing.");
+											}
+											else if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY || pieceType[nr][nc] == SOURCE || pieceType[nr][nc] == BATTERY)
+											{
+												snprintf(message, LINE_SIZE, "Fixed tiles (S and B) cannot be swapped");
+											}
 											else
 											{
-												int dir = -1;
-												if (strcmp(tokens[3], "U") == 0 || strcmp(tokens[3], "UP") == 0)
-													dir = UP;
-												else if (strcmp(tokens[3], "R") == 0 || strcmp(tokens[3], "RIGHT") == 0)
-													dir = RIGHT;
-												else if (strcmp(tokens[3], "D") == 0 || strcmp(tokens[3], "DOWN") == 0)
-													dir = DOWN;
-												else if (strcmp(tokens[3], "L") == 0 || strcmp(tokens[3], "LEFT") == 0)
-													dir = LEFT;
-												if (dir == -1)
-												{
-													snprintf(message, LINE_SIZE, " Usage: S row col U/D/L/R   (example: S 4 2 R)");
-												}
-												else
-												{
-													int new_row = row + ROW_STEP[dir];
-													int new_col = col + COL_STEP[dir];
-													if (new_row < 0 || new_row >= ROWS || new_col < 0 || new_col >= COLS)
-													{
-														snprintf(message, LINE_SIZE, "Both tiles must be on the board.");
-													}
-													else if (pieceType[row][col] == SOURCE || pieceType[row][col] == BATTERY ||
-														pieceType[new_row][new_col] == SOURCE || pieceType[new_row][new_col] == BATTERY)
-													{
-														snprintf(message, LINE_SIZE, "Fixed tiles (S and B) cannot be swapped");
-													}
-													else if (pieceType[row][col] == pieceType[new_row][new_col] && (pieceRot[row][col] == pieceRot[new_row][new_col] ||
-															pieceType[row][col] == CROSS || (pieceType[row][col] == STRAIGHT && pieceRot[row][col] % 2 == pieceRot[new_row][new_col] % 2)))
-													{
-														snprintf(message, LINE_SIZE, " The two tiles are identical. Swapping changes nothing.");
-													}
-													else
-													{
-														int temp = pieceType[row][col];
-														pieceType[row][col] = pieceType[new_row][new_col];
-														pieceType[new_row][new_col] = temp;
-														temp = pieceRot[row][col];
-														pieceRot[row][col] = pieceRot[new_row][new_col];
-														pieceRot[new_row][new_col] = temp;
-														snprintf(message, LINE_SIZE, " OK. Swapped row %d, column %d with its neighbour %c.", row + 1, col + 1, DIR_LETTER[dir]);
-														made_move = true;
-													}
-												}
+												int temp = pieceType[row][col];
+												pieceType[row][col] = pieceType[nr][nc];
+												pieceType[nr][nc] = temp;
+												temp = pieceRot[row][col];
+												pieceRot[row][col] = pieceRot[nr][nc];
+												pieceRot[nr][nc] = temp;
+												snprintf(message, LINE_SIZE, " OK. Swapped row %d, column %d with its neighbour %c.", row + 1, col + 1, DIR_LETTER[dir]);
+												made_move = true;
 											}
 										}
 									}
 									if (made_move)
+									{
 										moves_left--;
+									}
 								}
 								// ---------- HINT ----------
 								else if (strcmp(tokens[0], "H") == 0 || strcmp(tokens[0], "HINT") == 0)
@@ -922,8 +953,7 @@ int main()
 										cin.getline(answer, LINE_SIZE);
 										if (cin.eof())
 										{
-											is_running = false;
-											snprintf(message, LINE_SIZE, "Input ended.");
+											return 0;
 										}
 										else
 										{
@@ -940,7 +970,7 @@ int main()
 											}
 											if (strcmp(answer, "Y") == 0 || strcmp(answer, "YES") == 0)
 											{
-												is_running = false;
+												level_running = false;
 												break;
 											}
 											else
@@ -957,6 +987,7 @@ int main()
 								}
 							}
 						}
+						// ===== D6 - Circuits, cascades and scoring =====
 						int stage = 0;
 						// Save cascade results so they can be printed after the board
 						int stage_tiles[MAX_STAGES];
@@ -980,6 +1011,8 @@ int main()
 							}
 							while (true)
 							{
+								// ===== D5 - Check the powered network after a move =====
+								// DUPLICATE 2 of 3: Network search (D2, D5 and D7).
 								for (int i = 0; i < ROWS; i++)
 								{
 									for (int j = 0; j < COLS; j++)
@@ -1071,6 +1104,7 @@ int main()
 									{
 										if (power[i][j] && pieceType[i][j] != SOURCE && pieceType[i][j] != BATTERY)
 										{
+											// DUPLICATE 2 of 2: Weighted random tile selection (D2 and D6).
 											int random_val = rand() % 100;
 											if (random_val < 30)
 											{
@@ -1095,6 +1129,7 @@ int main()
 							}
 						}
 						if (made_move && stage == 0) strcat(message, " No circuit yet.");
+						// ===== D3 - Updated level header and board =====
 						cout << endl;
 						cout << setw(70) << setfill('=') << " " << endl;
 						cout << setfill(' ');
@@ -1103,6 +1138,7 @@ int main()
 							LEVEL_TARGET[level_choice] << "   Hints: " << hints_left << endl;
 						cout << setw(70) << setfill('=') << " " << endl;
 						cout << setfill(' ') << endl;
+						// DUPLICATE 2 of 2: Stamp and display the board (D3, updated screen).
 						for (int i = 0; i < ROWS; i++)
 						{
 							for (int j = 0; j < COLS; j++)
@@ -1194,7 +1230,8 @@ int main()
 							}
 							cout << POINTS_BATTERY << " = " << stage_points_log[i] << " points" << endl;
 						}
-						if (show_hint) 
+						// ===== D7 - Hint search on a copy of the board =====
+						if (show_hint)
 						{
 							int copyType[ROWS][COLS];
 							int copyRot[ROWS][COLS];
@@ -1271,6 +1308,7 @@ int main()
 												copyRot[nr][nc] = temp;
 											}
 											// ---------- CHECK POWER ----------
+											// DUPLICATE 3 of 3: Network search (D2, D5 and D7).
 											bool power[ROWS][COLS] = {};
 											int queuer[CELLS], queuec[CELLS];
 											int head = 0, tail = 0;
@@ -1336,11 +1374,11 @@ int main()
 												rbest_powered = test_powered_tiles;
 											}
 											// ---------- BEST SWAP ----------
-											if (pass == 2 && best_score < score && test_batteries > 0)
+											if (pass == 2 && best_score < score)
 											{
 												found_hint = true;
 												is_swap_best = true;
-												circuit = true;
+												circuit = (test_batteries > 0);
 												best_score = score;
 												sbest_row = i;
 												sbest_col = j;
@@ -1384,10 +1422,42 @@ int main()
 							}
 						}
 					}
+					// ===== D6 - End-of-level win and loss checks =====
 					if (score >= LEVEL_TARGET[level_choice])
 					{
 						int bonus = moves_left * BONUS_PER_MOVE;
 						score += bonus;
+						// ===== D7 - Insert the winning score into the top five =====
+						int pos = 0;
+						while (pos < high_count && high_scores[pos] >= score)
+						{
+							pos++;
+						}
+						// Insert only if the score belongs in the top 5
+						if (pos < MAX_SCORES)
+						{
+							int last = high_count;
+							if (last == MAX_SCORES)
+							{
+								last = MAX_SCORES - 1;
+							}
+							// Move lower scores one position down
+							for (int i = last; i > pos; i--)
+							{
+								high_scores[i] = high_scores[i - 1];
+								high_levels[i] = high_levels[i - 1];
+								strcpy(high_names[i], high_names[i - 1]);
+							}
+							// Store the winning player's information
+							high_scores[pos] = score;
+							high_levels[pos] = level_choice + 1;
+							strcpy(high_names[pos], name);
+
+							if (high_count < MAX_SCORES)
+							{
+								high_count++;
+							}
+						}
 						cout << endl << "*** LEVEL COMPLETE! ***" << endl;
 						cout << "Score " << score - bonus << " + bonus " << bonus << " (" << moves_left << " moves left x " << BONUS_PER_MOVE << ") = " << score << endl;
 						cout << "Moves used: " << (LEVEL_MOVES[level_choice] - moves_left) << "   Best stage: " << best_stage << " points" << "   Cascades: " << cascade << endl;
@@ -1396,13 +1466,14 @@ int main()
 					{
 						cout << endl << "*** OUT OF MOVES ***" << endl;
 						cout << "Final score: " << score << " / " << LEVEL_TARGET[level_choice] << endl;
-						cout << "Moves used: " << LEVEL_MOVES[level_choice]<< "   Best stage: " << best_stage << " points" << "   Cascades: " << cascade << endl;
+						cout << "Moves used: " << LEVEL_MOVES[level_choice] << "   Best stage: " << best_stage << " points" << "   Cascades: " << cascade << endl;
 					}
 				}
 				cout << endl;
 				break;
 			}
 		}
+		// ===== D3 - How to play =====
 		case 2:
 		{
 			cout << endl << "HOW TO PLAY" << endl;
@@ -1435,9 +1506,26 @@ int main()
 			cout << endl;
 			break;
 		}
+		// ===== D7 - Display high scores =====
 		case 3:
-			cout << "High scores" << endl;
+		{
+			cout << endl << "HIGH SCORES" << endl;
+			if (high_count == 0)
+			{
+				cout << "No levels completed yet." << endl;
+			}
+			else
+			{
+				cout << right << setw(6) << "Rank" << "  " << left << setw(NAME_SIZE + 2) << "Name" << right << setw(8) << "Score" << setw(8) << "Level" << endl;
+				for (int i = 0; i < high_count; i++)
+				{
+					cout << right << setw(6) << i + 1 << "  " << left << setw(NAME_SIZE + 2) << high_names[i] << right << setw(8) << high_scores[i] << setw(8) << high_levels[i] << endl;
+				}
+			}
+			cout << endl;
 			break;
+		}
+		// ===== D1 - Exit the main menu =====
 		case 0:
 			cout << "Goodbye." << endl;
 			is_running = false;
